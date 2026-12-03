@@ -2095,10 +2095,54 @@ html.intro-seen .hero-cue {
 .exc-date:hover:not([disabled]) {
   border-color: var(--zellige);
 }
+.exc-date {
+  position: relative;
+  isolation: isolate;
+}
 .exc-date.is-on {
   border-color: var(--zellige);
-  background: var(--zellige);
   color: var(--sand-soft);
+}
+/* Pastille qui glisse d'un samedi à l'autre (Framer Motion, layoutId) */
+.exc-date-pill {
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  background: var(--zellige);
+}
+.exc-total {
+  overflow: hidden;
+}
+.exc-gallery-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--radius-md);
+}
+.exc-gallery-btn img {
+  transition: transform 0.9s var(--ease);
+}
+@media (hover: hover) {
+  .exc-gallery-btn:hover img {
+    transform: scale(1.06);
+  }
+}
+.exc-gallery li {
+  min-height: 0;
+}
+.lightbox-caption {
+  margin: 0;
+  font-weight: 600;
+}
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
 }
 .exc-date[disabled] {
   cursor: not-allowed;
