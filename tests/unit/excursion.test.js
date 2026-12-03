@@ -7,15 +7,19 @@ import {
   validateExcursion,
   seatsLeft,
   casablancaNow,
+  hasSouk,
 } from "@/lib/excursion";
 
 // Jeudi 3 décembre 2026, 10 h à Casablanca
 const thu = { date: "2026-12-03", hour: 10 };
 
 describe("dates de sortie", () => {
-  it("propose les samedis à venir", () => {
-    const d = upcomingDates(thu, 3);
-    expect(d).toEqual(["2026-12-05", "2026-12-12", "2026-12-19"]);
+  it("propose les samedis et dimanches à venir", () => {
+    expect(upcomingDates(thu, 2)).toEqual(["2026-12-05", "2026-12-06", "2026-12-12", "2026-12-13"]);
+  });
+  it("le souk n'a lieu que le samedi", () => {
+    expect(hasSouk("2026-12-05")).toBe(true);
+    expect(hasSouk("2026-12-06")).toBe(false);
   });
   it("ferme les réservations la veille à l'heure limite", () => {
     expect(bookingClosed("2026-12-05", { date: "2026-12-04", hour: EXCURSION.cutoffHour - 1 })).toBe(false);
@@ -31,7 +35,7 @@ describe("dates de sortie", () => {
 
 describe("prix", () => {
   it("compte adultes et enfants", () => {
-    expect(excursionQuote(2, 0)).toEqual({ adults: 2, children: 0, people: 2, total: 2 * EXCURSION.priceAdult });
+    expect(excursionQuote(2, 0)).toEqual({ adults: 2, children: 0, babies: 0, people: 2, total: 2 * EXCURSION.priceAdult });
     expect(excursionQuote(2, 1).total).toBe(2 * EXCURSION.priceAdult + EXCURSION.priceChild);
   });
 });
@@ -40,7 +44,14 @@ describe("validateExcursion", () => {
   const ok = { date: "2026-12-12", adults: 2, children: 0 };
   const none = new Map();
   it("accepte une réservation valide", () => expect(validateExcursion(ok, none, thu)).toBeNull());
-  it("refuse un jour qui n'est pas un samedi", () => expect(validateExcursion({ ...ok, date: "2026-12-11" }, none, thu)).toBe("date"));
+  it("refuse un jour de semaine", () => expect(validateExcursion({ ...ok, date: "2026-12-11" }, none, thu)).toBe("date"));
+  it("accepte le dimanche", () => expect(validateExcursion({ ...ok, date: "2026-12-13" }, none, thu)).toBeNull());
+  it("compte les bébés dans les places, sans les compter dans le minimum", () => {
+    expect(validateExcursion({ ...ok, adults: 1, children: 0, babies: 1 }, none, thu)).toBe("minPeople");
+    expect(validateExcursion({ ...ok, adults: 2, babies: 2 }, none, thu)).toBeNull();
+    expect(validateExcursion({ ...ok, adults: 3, babies: 2 }, none, thu)).toBe("maxPeople");
+    expect(excursionQuote(2, 0, 1)).toMatchObject({ people: 3, total: 2 * EXCURSION.priceAdult });
+  });
   it("refuse une date impossible", () => expect(validateExcursion({ ...ok, date: "2026-02-30" }, none, thu)).toBe("date"));
   it("refuse une date passée ou fermée", () => {
     expect(validateExcursion({ ...ok, date: "2026-11-28" }, none, thu)).toBe("closed");

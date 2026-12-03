@@ -4,6 +4,7 @@ import Hero from "@/components/Hero";
 import Intro from "@/components/Intro";
 import Rooms from "@/components/Rooms";
 import Night from "@/components/Night";
+import VideoTour from "@/components/VideoTour";
 import BookingSection from "@/components/BookingSection";
 import StickyBook from "@/components/StickyBook";
 import { HouseHead, Stay, Place, ExcursionTeaser, Faq, Footer } from "@/components/Sections";
@@ -22,6 +23,7 @@ export default async function Home({ params }) {
         <Intro locale={locale} />
         <HouseHead locale={locale} />
         <Rooms locale={locale} />
+        <VideoTour locale={locale} />
         <Stay locale={locale} />
         <Place locale={locale} />
         <ExcursionTeaser locale={locale} />
