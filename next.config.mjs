@@ -15,6 +15,8 @@ const csp = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
+  // Vidéo de la maison : lecteur YouTube sans cookies, chargé au clic
+  "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

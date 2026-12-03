@@ -4,10 +4,11 @@ import { prepare, settle } from "./helpers";
 
 // Samedis simulés autour du jeudi 3 décembre 2026 (date figée par prepare)
 const dates = [
-  { date: "2026-12-05", left: 12, closed: false },
-  { date: "2026-12-12", left: 3, closed: false },
-  { date: "2026-12-19", left: 0, closed: false },
-  { date: "2026-12-26", left: 12, closed: true },
+  { date: "2026-12-05", left: 4, closed: false, souk: true },
+  { date: "2026-12-06", left: 4, closed: false, souk: false },
+  { date: "2026-12-12", left: 3, closed: false, souk: true },
+  { date: "2026-12-19", left: 0, closed: false, souk: true },
+  { date: "2026-12-26", left: 4, closed: true, souk: true },
 ];
 
 async function mockDates(page) {
@@ -41,7 +42,7 @@ test.describe("Excursion du samedi", () => {
     const pay = page.getByRole("button", { name: /Payer/ });
     await expect(pay).toBeDisabled();
     await page.locator('[data-d="2026-12-12"]').click();
-    await page.getByRole("button", { name: "Ajouter un enfant" }).click();
+    await page.getByRole("button", { name: "Ajouter un enfant", exact: true }).click();
     await expect(page.getByRole("complementary", { name: "Votre réservation" }).locator(".total dd")).toHaveText("60 €");
     // Seulement 3 places : impossible d'ajouter une 4e personne
     await expect(page.getByRole("button", { name: "Ajouter un adulte" })).toBeDisabled();
@@ -105,6 +106,28 @@ test.describe("Excursion du samedi", () => {
     await ctx.close();
   });
 
+  test("dimanche sans souk et enfants de moins de 3 ans gratuits", async ({ page }) => {
+    await prepare(page);
+    await mockDates(page);
+    let sent;
+    await page.route("**/api/excursion/checkout", async (r) => {
+      sent = r.request().postDataJSON();
+      await r.fulfill({ json: { url: "/fr/merci?session_id=cs_test_fake" } });
+    });
+    await page.goto("/fr/excursion-oualidia#reserver-excursion");
+    await expect(page.locator('[data-d="2026-12-06"]')).toContainText("sans souk");
+    await page.locator('[data-d="2026-12-06"]').click();
+    await page.getByRole("button", { name: "Ajouter un enfant de moins de 3 ans" }).click();
+    const summary = page.getByRole("complementary", { name: "Votre réservation" });
+    await expect(summary.locator(".total dd")).toHaveText("48 €");
+    await page.getByLabel("Nom complet").fill("Test Voyageur");
+    await page.getByLabel("E-mail").fill("test@example.com");
+    await page.getByLabel(/WhatsApp/).fill("+212 600 00 00 00");
+    await page.getByRole("button", { name: "Payer 48 € et réserver" }).click();
+    await expect(page).toHaveURL(/\/fr\/merci/);
+    expect(sent).toMatchObject({ date: "2026-12-06", adults: 2, children: 0, babies: 1 });
+  });
+
   test("l'accueil et le menu mènent à l'excursion", async ({ page }) => {
     await prepare(page);
     await page.goto("/en");
@@ -114,7 +137,8 @@ test.describe("Excursion du samedi", () => {
   test("API : les samedis sont renvoyés avec les places", async ({ request }) => {
     const j = await (await request.get("/api/excursion/availability")).json();
     expect(j.dates.length).toBeGreaterThan(4);
-    expect(j.dates.every((d) => new Date(d.date + "T00:00:00Z").getUTCDay() === 6)).toBe(true);
+    expect(j.dates.every((d) => [6, 0].includes(new Date(d.date + "T00:00:00Z").getUTCDay()))).toBe(true);
+    expect(j.dates.some((d) => d.souk === false)).toBe(true);
   });
 
   for (const path of ["/fr/excursion-oualidia", "/en/excursion-oualidia"]) {

@@ -1,6 +1,6 @@
 import { stripe } from "@/lib/availability";
 import { getTakenSeats, EXCURSION_TAG } from "@/lib/excursionStore";
-import { EXCURSION, excursionQuote, validateExcursion, cleanOptions, casablancaNow } from "@/lib/excursion";
+import { EXCURSION, excursionQuote, validateExcursion, cleanOptions, casablancaNow, hasSouk } from "@/lib/excursion";
 import { validateContact, LOCALE_OK } from "@/lib/booking";
 import { createLimiter, clientIp } from "@/lib/ratelimit";
 import { SITE } from "@/lib/config";
@@ -44,14 +44,15 @@ export async function POST(req) {
   try {
     const { taken, degraded, openHolds } = await getTakenSeats();
     if (degraded) return fail("sync", 503);
-    const { date, adults, children = 0 } = body;
-    const err = validateExcursion({ date, adults, children }, taken, casablancaNow());
+    const { date, adults, children = 0, babies = 0 } = body;
+    const err = validateExcursion({ date, adults, children, babies }, taken, casablancaNow());
     if (err) return fail(err, err === "full" || err === "seats" ? 409 : 400);
     if (openHolds >= MAX_OPEN_HOLDS) return fail("busy", 429, { "Retry-After": "600" });
 
-    const q = excursionQuote(Number(adults), Number(children));
+    const q = excursionQuote(Number(adults), Number(children), Number(babies));
     const fr = lang === "fr";
-    const title = fr ? `Excursion à Oualidia, samedi ${date}` : `Oualidia day trip, Saturday ${date}`;
+    const sat = hasSouk(date);
+    const title = fr ? `Excursion à Oualidia, ${sat ? "samedi" : "dimanche"} ${date}` : `Oualidia day trip, ${sat ? "Saturday" : "Sunday"} ${date}`;
     const line = (qty, price, who) => ({
       quantity: qty,
       price_data: {
@@ -74,6 +75,7 @@ export async function POST(req) {
         date,
         adults: String(q.adults),
         children: String(q.children),
+        babies: String(q.babies),
         seats: String(q.people),
         total: String(q.total),
         name,
@@ -82,7 +84,9 @@ export async function POST(req) {
         message,
         locale: lang,
       },
-      payment_intent_data: { description: `Excursion ${date} (${q.people} pers.)` },
+      payment_intent_data: {
+        description: `Excursion ${date} (${q.people} pers.${q.babies ? `, dont ${q.babies} bébé(s) gratuit(s)` : ""})`,
+      },
       expires_at: Math.floor(Date.now() / 1000) + Math.max(31, EXCURSION.holdMinutes) * 60,
       success_url: `${selfOrigin}/${lang}/merci?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${selfOrigin}/${lang}/excursion-oualidia?annule=1#reserver-excursion`,

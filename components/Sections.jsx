@@ -59,6 +59,22 @@ export function Stay({ locale }) {
           <a href={`/${locale}#reserver`} className="btn">
             {t.cta}
           </a>
+          {/* Offre « logement seul » pour les groupes, tarif sur demande */}
+          <Reveal className="bnb-card" delay={0.1}>
+            <h3>{t.bnb.title}</h3>
+            <p>{t.bnb.text}</p>
+            <p className="bnb-price">{t.bnb.price}</p>
+            {SITE.whatsapp && (
+              <a
+                className="btn btn-light"
+                href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t.bnb.message)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.bnb.cta}
+              </a>
+            )}
+          </Reveal>
         </div>
         <div>
           <h3>{t.includesTitle}</h3>
@@ -99,6 +115,14 @@ export function Place({ locale }) {
               </li>
             ))}
           </ul>
+          <p className="car-note">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 16h14M6.5 16l1.6-5.2A2 2 0 0 1 10 9.4h4a2 2 0 0 1 1.9 1.4L17.5 16M5 16v2.5M19 16v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="8" cy="16" r="1.2" fill="currentColor" />
+              <circle cx="16" cy="16" r="1.2" fill="currentColor" />
+            </svg>
+            <span>{t.car}</span>
+          </p>
           <a className="text-link" href={`/${locale}/surf-oualidia`}>
             {t.guide}
           </a>

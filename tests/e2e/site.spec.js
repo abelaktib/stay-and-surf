@@ -274,3 +274,25 @@ test.describe("Préférences", () => {
     await expect(page.locator(".intro-veil")).toBeHidden();
   });
 });
+
+test.describe("Retours du propriétaire", () => {
+  test("repas, piscine, voiture, offre B&B et accès rapide à l'excursion", async ({ page }) => {
+    await prepare(page);
+    await page.goto("/fr");
+    await expect(page.getByText("Petit-déjeuner et dîner chaque jour")).toBeAttached();
+    await expect(page.getByText("Accès à la piscine")).toBeAttached();
+    await expect(page.locator(".car-note")).toContainText("moins de 10 minutes en voiture");
+    const bnb = page.getByRole("link", { name: "Demander sur WhatsApp" });
+    await expect(bnb).toHaveAttribute("href", /wa\.me\/212660432158\?text=/);
+    await expect(page.locator(".hero-trip")).toHaveAttribute("href", "/fr/excursion-oualidia");
+  });
+
+  test("la vidéo ne charge YouTube qu'au clic", async ({ page }) => {
+    await prepare(page);
+    await page.route("https://www.youtube-nocookie.com/**", (r) => r.fulfill({ body: "<html></html>", contentType: "text/html" }));
+    await page.goto("/en");
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await page.getByRole("button", { name: "Play the house video" }).click();
+    await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/']")).toHaveCount(1);
+  });
+});

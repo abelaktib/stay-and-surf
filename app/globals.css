@@ -2302,3 +2302,127 @@ button.text-link {
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
+
+/* ── Retours du propriétaire : accès excursion, B&B, voiture, vidéo ── */
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.hero-trip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+}
+.hero-trip span {
+  transition: transform 0.3s var(--ease);
+}
+.hero-trip:hover span {
+  transform: translateX(4px);
+}
+.bnb-card {
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border: 1px solid rgba(232, 221, 199, 0.28);
+  border-radius: var(--radius-lg);
+  max-width: 440px;
+}
+.bnb-card p {
+  margin: 0 0 var(--space-4);
+  line-height: 1.55;
+}
+.bnb-card .bnb-price {
+  font-weight: 600;
+  color: var(--saffron-light);
+}
+.bnb-card .btn-light {
+  color: var(--ink);
+}
+.car-note {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgba(15, 77, 72, 0.08);
+  max-width: 52ch;
+  line-height: 1.5;
+}
+.car-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--zellige);
+}
+.video-tour {
+  padding: clamp(64px, 9vw, 120px) 0;
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.video-copy .lead {
+  margin: var(--space-5) 0;
+  max-width: 44ch;
+}
+.video-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--ink);
+}
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-poster {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: var(--ink);
+}
+.video-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 20, 19, 0.55), rgba(10, 20, 19, 0.05));
+}
+.video-play {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--saffron);
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .video-grid {
+    grid-template-columns: 1fr;
+  }
+  .video-frame {
+    max-width: 300px;
+  }
+}

@@ -97,9 +97,14 @@ export default function Hero({ locale }) {
           </h1>
           <div className="hero-row">
             <p>{t.sub}</p>
-            <a href={`/${locale}#reserver`} className="btn">
-              {t.cta}
-            </a>
+            <div className="hero-ctas">
+              <a href={`/${locale}#reserver`} className="btn">
+                {t.cta}
+              </a>
+              <a href={`/${locale}/excursion-oualidia`} className="hero-trip">
+                {t.trip} <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
         </motion.div>
 

@@ -38,6 +38,7 @@ export default function ExcursionBooking({ locale }) {
   const [date, setDate] = useState(null);
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
+  const [babies, setBabies] = useState(0);
   const [options, setOptions] = useState([]);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "", website: "" });
   const [sending, setSending] = useState(false);
@@ -76,9 +77,10 @@ export default function ExcursionBooking({ locale }) {
   const current = dates.find((d) => d.date === date);
   const left = current ? current.left : EXCURSION.maxPerBooking;
   const cap = Math.min(EXCURSION.maxPerBooking, left);
-  const q = excursionQuote(adults, children);
+  const q = excursionQuote(adults, children, babies);
   const tooMany = date && q.people > cap;
-  const tooFew = q.people < EXCURSION.minPeople;
+  // Le minimum porte sur les participants payants (les moins de 3 ans sont gratuits)
+  const tooFew = adults + children < EXCURSION.minPeople;
   const shown = all ? dates : dates.slice(0, SHOWN);
   const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : null;
 
@@ -93,7 +95,7 @@ export default function ExcursionBooking({ locale }) {
       const r = await fetch("/api/excursion/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, adults, children, options, locale, ...form }),
+        body: JSON.stringify({ date, adults, children, babies, options, locale, ...form }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) {
@@ -152,8 +154,8 @@ export default function ExcursionBooking({ locale }) {
                       }}
                     >
                       {on && <motion.span layoutId="exc-date-pill" className="exc-date-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />}
-                      <span className="exc-date-day">{fmt(d.date, { day: "numeric", month: "short" })}</span>
-                      <span className="exc-date-left">{d.closed ? b.closed : d.left === 0 ? b.full : b.left(d.left)}</span>
+                      <span className="exc-date-day">{fmt(d.date, { weekday: "short", day: "numeric", month: "short" })}</span>
+                      <span className="exc-date-left">{d.closed ? b.closed : d.left === 0 ? b.full : b.left(d.left)}{!d.souk && !d.closed && d.left > 0 ? ` · ${b.noSouk}` : ""}</span>
                     </motion.button>
                   );
                 })}
@@ -181,8 +183,9 @@ export default function ExcursionBooking({ locale }) {
         <aside className="panel summary" aria-labelledby="exc-summary">
           <h3 id="exc-summary">{b.summary}</h3>
           <p className="exc-chosen">{date ? fmt(date, { weekday: "long", day: "numeric", month: "long" }) : b.pick}</p>
-          <Stepper id="exc-adults" label={b.adults} value={adults} min={1} max={cap - children} onChange={setAdults} lessLabel={b.less(b.adultWord)} moreLabel={b.moreOne(b.adultWord)} />
-          <Stepper id="exc-children" label={b.children} value={children} min={0} max={cap - adults} onChange={setChildren} lessLabel={b.less(b.childWord)} moreLabel={b.moreOne(b.childWord)} />
+          <Stepper id="exc-adults" label={b.adults} value={adults} min={1} max={cap - children - babies} onChange={setAdults} lessLabel={b.less(b.adultWord)} moreLabel={b.moreOne(b.adultWord)} />
+          <Stepper id="exc-children" label={b.children} value={children} min={0} max={cap - adults - babies} onChange={setChildren} lessLabel={b.less(b.childWord)} moreLabel={b.moreOne(b.childWord)} />
+          <Stepper id="exc-babies" label={b.babies} value={babies} min={0} max={cap - adults - children} onChange={setBabies} lessLabel={b.less(b.babyWord)} moreLabel={b.moreOne(b.babyWord)} />
 
           <dl className="lines" aria-live="polite">
             <div>
@@ -193,6 +196,12 @@ export default function ExcursionBooking({ locale }) {
               <div>
                 <dt>{b.children} × {children}</dt>
                 <dd>{children * EXCURSION.priceChild} €</dd>
+              </div>
+            )}
+            {babies > 0 && (
+              <div>
+                <dt>{b.babies} × {babies}</dt>
+                <dd>0 €</dd>
               </div>
             )}
             <div className="total">
