@@ -1942,3 +1942,319 @@ html.intro-seen .hero-cue {
     white-space: normal;
   }
 }
+
+/* ── Excursion du samedi ───────────────────────── */
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* Brique assombrie pour un contraste lisible sur le sable (5:1) */
+  color: #8a4231;
+}
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: #4a5a55;
+}
+.exc-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.exc-head-copy .lead {
+  margin: var(--space-5) 0;
+  max-width: 50ch;
+}
+.exc-price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.exc-price strong {
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 780;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  color: var(--zellige);
+}
+.exc-price span {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(19, 40, 38, 0.8);
+}
+.exc-hero-img {
+  position: relative;
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 420px);
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 12px 12px;
+  overflow: hidden;
+}
+.exc-flyer {
+  margin: 0 0 var(--space-7);
+  max-width: 300px;
+  transform: rotate(2deg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 30px 60px -30px rgba(19, 40, 38, 0.45);
+}
+.exc-flyer img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.exc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(32px, 6vw, 96px);
+  margin-top: clamp(64px, 9vw, 120px);
+}
+.exc-h2 {
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 650;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+  margin: 0 0 var(--space-5);
+}
+.exc-program {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1.5px solid var(--ink);
+}
+.exc-program li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.exc-star {
+  width: 22px;
+  margin-top: 4px;
+  color: var(--saffron);
+}
+.exc-program h3 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+.exc-program p {
+  margin: 0;
+  color: rgba(19, 40, 38, 0.8);
+}
+.exc-side section + section {
+  margin-top: var(--space-7);
+}
+.exc-list {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.exc-list li {
+  padding: 6px 0;
+}
+.exc-book {
+  margin-top: clamp(64px, 9vw, 120px);
+}
+.exc-step {
+  margin: 0 0 var(--space-4);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.exc-step:not(:first-child) {
+  margin-top: var(--space-6);
+}
+.exc-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: var(--space-2);
+}
+.exc-date {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.exc-date:hover:not([disabled]) {
+  border-color: var(--zellige);
+}
+.exc-date.is-on {
+  border-color: var(--zellige);
+  background: var(--zellige);
+  color: var(--sand-soft);
+}
+.exc-date[disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.exc-date-day {
+  font-weight: 650;
+}
+.exc-date-left {
+  font-size: 0.85rem;
+}
+.exc-skeleton {
+  min-height: 150px;
+}
+.exc-options {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+.exc-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+.exc-option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--zellige);
+}
+.exc-chosen {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+.exc-chosen::first-letter {
+  text-transform: uppercase;
+}
+button.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.exc-teaser {
+  padding: clamp(64px, 9vw, 120px) 0;
+}
+.exc-teaser-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.exc-teaser-img {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 10px 10px;
+  overflow: hidden;
+}
+.exc-teaser .lead {
+  margin: var(--space-5) 0;
+  max-width: 48ch;
+}
+.exc-teaser-price {
+  margin: 0 0 var(--space-5);
+}
+.exc-teaser-price strong {
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-size: 2.2rem;
+  color: var(--zellige);
+}
+@media (max-width: 900px) {
+  .exc-head,
+  .exc-grid {
+    grid-template-columns: 1fr;
+  }
+  .exc-flyer {
+    max-width: 300px;
+  }
+}
+@media (max-width: 760px) {
+  .exc-teaser-grid {
+    grid-template-columns: 1fr;
+  }
+  .exc-teaser-img {
+    width: min(60vw, 240px);
+  }
+}
+
+.exc-thumb {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 1;
+  border-radius: 999px 999px 8px 8px;
+  overflow: hidden;
+}
+.exc-gallery-wrap {
+  margin-top: clamp(64px, 9vw, 120px);
+}
+.exc-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 220px;
+  grid-auto-flow: dense;
+  gap: var(--space-3);
+}
+.exc-gallery li.is-tall {
+  grid-row: span 2;
+}
+.exc-gallery li.is-wide {
+  grid-column: span 2;
+}
+.exc-gallery figure {
+  position: relative;
+  margin: 0;
+  height: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.exc-gallery figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 14px 12px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #fff;
+  background: linear-gradient(to top, rgba(10, 20, 19, 0.82), rgba(10, 20, 19, 0));
+}
+@media (max-width: 760px) {
+  .exc-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 180px;
+  }
+  .exc-program li {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .exc-thumb {
+    width: 72px;
+  }
+}
+
+.guide-figure {
+  position: relative;
+  margin: var(--space-7) 0 0;
+  max-width: 760px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}

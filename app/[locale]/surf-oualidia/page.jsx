@@ -40,6 +40,15 @@ export default async function Guide({ params }) {
           </p>
           <p className="lead guide-lead">{g.lead}</p>
         </header>
+        <figure className="guide-figure">
+          <Image
+            src="/photos/excursion/oualidia-lagune-coucher-soleil.webp"
+            alt={locale === "fr" ? "La lagune de Oualidia au coucher du soleil" : "The Oualidia lagoon at sunset"}
+            fill
+            sizes="(max-width: 900px) 100vw, 760px"
+            style={{ objectFit: "cover" }}
+          />
+        </figure>
 
         <div className="guide-body">
           {g.sections.map((s) => (

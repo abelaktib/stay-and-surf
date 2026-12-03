@@ -43,7 +43,7 @@ test.describe("SEO", () => {
 
   test("chaque page indexable a un titre et une description uniques", async ({ page }) => {
     const seen = new Map();
-    for (const path of ["/fr", "/en", "/fr/surf-oualidia", "/en/surf-oualidia", "/fr/informations-legales", "/en/informations-legales"]) {
+    for (const path of ["/fr", "/en", "/fr/surf-oualidia", "/en/surf-oualidia", "/fr/excursion-oualidia", "/en/excursion-oualidia", "/fr/informations-legales", "/en/informations-legales"]) {
       await page.goto(path);
       const title = await page.title();
       const desc = await page.locator('meta[name="description"]').getAttribute("content");
