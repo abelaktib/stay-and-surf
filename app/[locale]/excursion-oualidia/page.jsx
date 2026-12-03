@@ -2,18 +2,18 @@ import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import JsonLd from "@/components/JsonLd";
 import ExcursionBooking from "@/components/ExcursionBooking";
-import Star from "@/components/Star";
 import { excursionText } from "@/lib/excursionText";
 import { EXCURSION } from "@/lib/excursion";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/config";
 
 const PATH = "/excursion-oualidia";
+const IMG = (f) => `/photos/excursion/${f}.webp`;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
   const t = excursionText(locale);
-  return pageMeta({ locale, path: PATH, title: t.metaTitle, description: t.description });
+  return pageMeta({ locale, path: PATH, title: t.metaTitle, description: t.description, image: "/og-excursion.jpg" });
 }
 
 export default async function Excursion({ params }) {
@@ -28,7 +28,7 @@ export default async function Excursion({ params }) {
     url,
     inLanguage: locale,
     touristType: locale === "fr" ? "Découverte" : "Sightseeing",
-    image: `${SITE.url}/photos/flyer-excursion.webp`,
+    image: [`${SITE.url}/og-excursion.jpg`, ...t.gallery.slice(0, 4).map(([f]) => `${SITE.url}${IMG(f)}`)],
     provider: { "@id": `${SITE.url}/#organization` },
     itinerary: {
       "@type": "ItemList",
@@ -69,14 +69,14 @@ export default async function Excursion({ params }) {
             </div>
             <a className="btn" href="#reserver-excursion">{t.book.title}</a>
           </div>
-          <figure className="exc-flyer">
+          <figure className="exc-hero-img">
             <Image
-              src="/photos/flyer-excursion.webp"
-              alt={locale === "fr" ? "Flyer de l’excursion du samedi à Oualidia" : "Flyer for the Saturday day trip in Oualidia"}
-              width={1024}
-              height={1535}
+              src={IMG("oualidia-lagune-coucher-soleil")}
+              alt={t.gallery[1][1]}
+              fill
               sizes="(max-width: 900px) 80vw, 420px"
               priority
+              style={{ objectFit: "cover" }}
             />
           </figure>
         </header>
@@ -85,9 +85,11 @@ export default async function Excursion({ params }) {
           <section aria-labelledby="exc-program">
             <h2 id="exc-program" className="exc-h2">{t.programTitle}</h2>
             <ol className="exc-program">
-              {t.program.map(([name, desc]) => (
+              {t.program.map(([name, desc], i) => (
                 <li key={name}>
-                  <Star className="exc-star" />
+                  <div className="exc-thumb">
+                    <Image src={IMG(t.programImages[i][0])} alt={t.programImages[i][1]} fill sizes="96px" style={{ objectFit: "cover" }} />
+                  </div>
                   <div>
                     <h3>{name}</h3>
                     <p>{desc}</p>
@@ -105,6 +107,17 @@ export default async function Excursion({ params }) {
                 ))}
               </ul>
             </section>
+            <figure className="exc-flyer">
+              <a href="/photos/flyer-excursion.webp" target="_blank" rel="noopener">
+                <Image
+                  src="/photos/flyer-excursion.webp"
+                  alt={locale === "fr" ? "Flyer de l’excursion du samedi à Oualidia" : "Flyer for the Saturday day trip in Oualidia"}
+                  width={1024}
+                  height={1535}
+                  sizes="(max-width: 900px) 60vw, 300px"
+                />
+              </a>
+            </figure>
             <section aria-labelledby="exc-notes">
               <h2 id="exc-notes" className="exc-h2">{t.goodToKnow}</h2>
               <ul className="exc-list">
@@ -115,6 +128,20 @@ export default async function Excursion({ params }) {
             </section>
           </aside>
         </div>
+
+        <section className="exc-gallery-wrap" aria-labelledby="exc-gallery">
+          <h2 id="exc-gallery" className="exc-h2">{t.galleryTitle}</h2>
+          <ul className="exc-gallery">
+            {t.gallery.map(([f, alt], i) => (
+              <li key={f} className={i === 0 || i === 3 ? "is-tall" : i >= 6 ? "is-wide" : ""}>
+                <figure>
+                  <Image src={IMG(f)} alt={alt} fill sizes="(max-width: 760px) 50vw, 25vw" style={{ objectFit: "cover" }} />
+                  <figcaption>{alt}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <section className="book exc-book" id="reserver-excursion" aria-labelledby="exc-book-title">

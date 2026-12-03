@@ -69,6 +69,17 @@ test.describe("Excursion du samedi", () => {
     await expect(alert.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/212660432158/);
   });
 
+  test("photos : galerie légendée, textes alternatifs et image de partage", async ({ page }) => {
+    await prepare(page);
+    await mockDates(page);
+    await page.goto("/en/excursion-oualidia");
+    const imgs = page.locator(".exc-gallery img");
+    await expect(imgs).toHaveCount(8);
+    for (const alt of await imgs.evaluateAll((els) => els.map((e) => e.alt))) expect(alt.length).toBeGreaterThan(10);
+    await expect(page.locator(".exc-program img")).toHaveCount(7);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og-excursion\.jpg/);
+  });
+
   test("l'accueil et le menu mènent à l'excursion", async ({ page }) => {
     await prepare(page);
     await page.goto("/en");

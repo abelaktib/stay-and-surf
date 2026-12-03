@@ -205,7 +205,7 @@ export function ExcursionTeaser({ locale }) {
     <section className="exc-teaser" aria-labelledby="exc-teaser-title">
       <div className="wrap exc-teaser-grid">
         <div className="exc-teaser-img">
-          <Image src="/photos/flyer-excursion.webp" alt="" fill sizes="(max-width: 760px) 60vw, 300px" style={{ objectFit: "cover", objectPosition: "85% 62%" }} />
+          <Image src="/photos/excursion/oualidia-lagune-coucher-soleil.webp" alt={t.gallery[1][1]} fill sizes="(max-width: 760px) 60vw, 300px" style={{ objectFit: "cover" }} />
         </div>
         <div>
           <p className="kicker">{t.teaser.kicker}</p>

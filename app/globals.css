@@ -1988,10 +1988,18 @@ html.intro-seen .hero-cue {
   line-height: 1.45;
   color: rgba(19, 40, 38, 0.8);
 }
-.exc-flyer {
+.exc-hero-img {
+  position: relative;
   margin: 0;
   justify-self: center;
-  max-width: 420px;
+  width: min(100%, 420px);
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px 12px 12px;
+  overflow: hidden;
+}
+.exc-flyer {
+  margin: 0 0 var(--space-7);
+  max-width: 300px;
   transform: rotate(2deg);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -2024,7 +2032,8 @@ html.intro-seen .hero-cue {
 }
 .exc-program li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) 0;
   border-bottom: 1px solid var(--line);
@@ -2184,4 +2193,68 @@ button.text-link {
   .exc-teaser-img {
     width: min(60vw, 240px);
   }
+}
+
+.exc-thumb {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 1;
+  border-radius: 999px 999px 8px 8px;
+  overflow: hidden;
+}
+.exc-gallery-wrap {
+  margin-top: clamp(64px, 9vw, 120px);
+}
+.exc-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 220px;
+  grid-auto-flow: dense;
+  gap: var(--space-3);
+}
+.exc-gallery li.is-tall {
+  grid-row: span 2;
+}
+.exc-gallery li.is-wide {
+  grid-column: span 2;
+}
+.exc-gallery figure {
+  position: relative;
+  margin: 0;
+  height: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.exc-gallery figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 14px 12px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #fff;
+  background: linear-gradient(to top, rgba(10, 20, 19, 0.82), rgba(10, 20, 19, 0));
+}
+@media (max-width: 760px) {
+  .exc-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 180px;
+  }
+  .exc-program li {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .exc-thumb {
+    width: 72px;
+  }
+}
+
+.guide-figure {
+  position: relative;
+  margin: var(--space-7) 0 0;
+  max-width: 760px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
