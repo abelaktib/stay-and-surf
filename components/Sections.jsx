@@ -2,6 +2,8 @@ import Image from "next/image";
 import Star from "./Star";
 import { getDict } from "@/lib/i18n";
 import { SITE } from "@/lib/config";
+import { EXCURSION } from "@/lib/excursion";
+import { excursionText } from "@/lib/excursionText";
 
 export function HouseHead({ locale }) {
   const t = getDict(locale).house;
@@ -168,6 +170,7 @@ export function Footer({ locale }) {
               <li><a href={`/${locale}#maison`}>{n.house}</a></li>
               <li><a href={`/${locale}#sejour`}>{n.stay}</a></li>
               <li><a href={`/${locale}/surf-oualidia`}>{t.guide}</a></li>
+              <li><a href={`/${locale}/excursion-oualidia`}>{excursionText(locale).crumb}</a></li>
               <li><a href={`/${locale}#reserver`}>{n.book}</a></li>
               <li><a href={`/${locale}/informations-legales`}>{t.legal}</a></li>
             </ul>
@@ -192,5 +195,28 @@ export function Footer({ locale }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+/* ── Excursion du samedi (accroche sur l'accueil) ─ */
+export function ExcursionTeaser({ locale }) {
+  const t = excursionText(locale);
+  return (
+    <section className="exc-teaser" aria-labelledby="exc-teaser-title">
+      <div className="wrap exc-teaser-grid">
+        <div className="exc-teaser-img">
+          <Image src="/photos/flyer-excursion.webp" alt="" fill sizes="(max-width: 760px) 60vw, 300px" style={{ objectFit: "cover", objectPosition: "85% 62%" }} />
+        </div>
+        <div>
+          <p className="kicker">{t.teaser.kicker}</p>
+          <h2 className="h2" id="exc-teaser-title">{t.teaser.title}</h2>
+          <p className="lead">{t.teaser.text}</p>
+          <p className="exc-teaser-price">
+            <strong>{EXCURSION.priceAdult} €</strong> {t.priceUnit}
+          </p>
+          <a className="btn" href={`/${locale}/excursion-oualidia`}>{t.teaser.cta}</a>
+        </div>
+      </div>
+    </section>
   );
 }

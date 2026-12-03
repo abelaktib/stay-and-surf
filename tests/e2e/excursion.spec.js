@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { prepare, settle } from "./helpers";
+
+// Samedis simulés autour du jeudi 3 décembre 2026 (date figée par prepare)
+const dates = [
+  { date: "2026-12-05", left: 12, closed: false },
+  { date: "2026-12-12", left: 3, closed: false },
+  { date: "2026-12-19", left: 0, closed: false },
+  { date: "2026-12-26", left: 12, closed: true },
+];
+
+async function mockDates(page) {
+  await page.route("**/api/excursion/availability", (r) => r.fulfill({ json: { dates, capacity: 12, degraded: false } }));
+}
+
+test.describe("Excursion du samedi", () => {
+  test("page FR : programme, prix et samedis disponibles", async ({ page }) => {
+    const errors = await prepare(page);
+    await mockDates(page);
+    const res = await page.goto("/fr/excursion-oualidia");
+    expect(res.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Oualidia");
+    await expect(page.getByRole("heading", { name: "Le souk traditionnel" })).toBeVisible();
+    await expect(page.locator(".exc-price strong")).toHaveText("24 €");
+    await expect(page.locator('[data-d="2026-12-19"]')).toBeDisabled();
+    await expect(page.locator('[data-d="2026-12-26"]')).toBeDisabled();
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  });
+
+  test("réservation : samedi, participants, options, paiement", async ({ page }) => {
+    await prepare(page);
+    await mockDates(page);
+    let sent;
+    await page.route("**/api/excursion/checkout", async (r) => {
+      sent = r.request().postDataJSON();
+      await r.fulfill({ json: { url: "/fr/merci?session_id=cs_test_fake" } });
+    });
+    await page.goto("/fr/excursion-oualidia#reserver-excursion");
+    const pay = page.getByRole("button", { name: /Payer/ });
+    await expect(pay).toBeDisabled();
+    await page.locator('[data-d="2026-12-12"]').click();
+    await page.getByRole("button", { name: "Ajouter un enfant" }).click();
+    await expect(page.getByRole("complementary", { name: "Votre réservation" }).locator(".total dd")).toHaveText("60 €");
+    // Seulement 3 places : impossible d'ajouter une 4e personne
+    await expect(page.getByRole("button", { name: "Ajouter un adulte" })).toBeDisabled();
+    await page.getByLabel("Balade à cheval").check();
+    await page.getByLabel("Nom complet").fill("Test Voyageur");
+    await page.getByLabel("E-mail").fill("test@example.com");
+    await page.getByLabel(/WhatsApp/).fill("+212 600 00 00 00");
+    await page.getByRole("button", { name: "Payer 60 € et réserver" }).click();
+    await expect(page).toHaveURL(/\/fr\/merci/);
+    expect(sent).toMatchObject({ date: "2026-12-12", adults: 2, children: 1, options: ["horse"] });
+  });
+
+  test("affiche l'erreur du serveur et propose WhatsApp quand le paiement est désactivé", async ({ page }, info) => {
+    test.skip(info.project.name === "mobile", "logique identique");
+    await prepare(page);
+    await mockDates(page);
+    await page.goto("/fr/excursion-oualidia#reserver-excursion");
+    await page.locator('[data-d="2026-12-05"]').click();
+    await page.getByLabel("Nom complet").fill("Test Voyageur");
+    await page.getByLabel("E-mail").fill("test@example.com");
+    await page.getByLabel(/WhatsApp/).fill("+212 600 00 00 00");
+    await page.getByRole("button", { name: /Payer/ }).click();
+    const alert = page.getByRole("alert").filter({ hasText: "pas encore activé" });
+    await expect(alert).toBeVisible();
+    await expect(alert.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me\/212660432158/);
+  });
+
+  test("l'accueil et le menu mènent à l'excursion", async ({ page }) => {
+    await prepare(page);
+    await page.goto("/en");
+    await expect(page.getByRole("link", { name: "See the day trip" })).toHaveAttribute("href", "/en/excursion-oualidia");
+  });
+
+  test("API : les samedis sont renvoyés avec les places", async ({ request }) => {
+    const j = await (await request.get("/api/excursion/availability")).json();
+    expect(j.dates.length).toBeGreaterThan(4);
+    expect(j.dates.every((d) => new Date(d.date + "T00:00:00Z").getUTCDay() === 6)).toBe(true);
+  });
+
+  for (const path of ["/fr/excursion-oualidia", "/en/excursion-oualidia"]) {
+    test(`accessibilité ${path}`, async ({ page }) => {
+      await prepare(page);
+      await mockDates(page);
+      await page.goto(path);
+      await page.locator('[data-d="2026-12-05"]').waitFor();
+      await settle(page);
+      const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(r.violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+    });
+  }
+});

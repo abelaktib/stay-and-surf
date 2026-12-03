@@ -59,6 +59,7 @@ export default function Header({ locale, solid = false }) {
     ["#maison", t.house],
     ["#sejour", t.stay],
     ["#oualidia", t.place],
+    ["/excursion-oualidia", t.trip],
     ["#questions", t.faq],
   ];
   const other = locale === "fr" ? "en" : "fr";

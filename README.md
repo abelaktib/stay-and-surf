@@ -18,6 +18,8 @@ npm run dev                  # http://localhost:3000
 | Textes FR et EN (compris dans le séjour, FAQ, annulation…) | `lib/i18n.js` |
 | Photos | `public/photos/` (remplacer le fichier en gardant le même nom) |
 | Photo du héros (vague) | `HERO_IMG` dans `components/Hero.jsx` |
+| Excursion du samedi : prix, places, heure limite, samedis fermés | `lib/excursion.js` |
+| Textes de l'excursion | `lib/excursionText.js` |
 
 Pour convertir de nouvelles photos brutes : `npm run photos -- /chemin/vers/dossier/` (voir `scripts/photos.mjs`).
 
@@ -66,6 +68,8 @@ Les mêmes contrôles tournent automatiquement sur GitHub à chaque envoi (`.git
 
 - `/fr`, `/en` : le site
 - `/fr/merci` : confirmation après paiement
+- `/fr/excursion-oualidia` : excursion du samedi, réservation et paiement des places
+- `/api/excursion/availability`, `/api/excursion/checkout` : places restantes et paiement de l'excursion
 - `/fr/informations-legales` : mentions légales, conditions de réservation, confidentialité
 - `/api/availability` : nuits indisponibles (JSON)
 - `/api/checkout` : crée le paiement Stripe après revérification du prix et des dates
