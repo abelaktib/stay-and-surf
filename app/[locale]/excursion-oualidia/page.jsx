@@ -2,6 +2,8 @@ import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import JsonLd from "@/components/JsonLd";
 import ExcursionBooking from "@/components/ExcursionBooking";
+import ExcursionGallery from "@/components/ExcursionGallery";
+import { Reveal, Stagger, StaggerItem, ArchReveal, LineTitle } from "@/components/Motion";
 import { excursionText } from "@/lib/excursionText";
 import { EXCURSION } from "@/lib/excursion";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
@@ -56,20 +58,22 @@ export default async function Excursion({ params }) {
 
         <header className="exc-head">
           <div className="exc-head-copy">
-            <p className="kicker">{t.kicker}</p>
-            <h1 className="h2">{t.title}</h1>
-            <p className="lead">{t.lead}</p>
-            <div className="exc-price">
+            <Reveal as="p" className="kicker" y={12}>{t.kicker}</Reveal>
+            <LineTitle as="h1" className="h2" lines={t.titleLines} />
+            <Reveal as="p" className="lead" delay={0.35}>{t.lead}</Reveal>
+            <Reveal className="exc-price" delay={0.5}>
               <strong>{EXCURSION.priceAdult} €</strong>
               <span>
                 {t.priceUnit} · {t.priceDh}
                 <br />
                 {t.childNote(EXCURSION.priceChild, EXCURSION.childAgeMax)}
               </span>
-            </div>
-            <a className="btn" href="#reserver-excursion">{t.book.title}</a>
+            </Reveal>
+            <Reveal delay={0.6}>
+              <a className="btn" href="#reserver-excursion">{t.book.title}</a>
+            </Reveal>
           </div>
-          <figure className="exc-hero-img">
+          <ArchReveal className="exc-hero-img">
             <Image
               src={IMG("oualidia-lagune-coucher-soleil")}
               alt={t.gallery[1][1]}
@@ -78,15 +82,15 @@ export default async function Excursion({ params }) {
               priority
               style={{ objectFit: "cover" }}
             />
-          </figure>
+          </ArchReveal>
         </header>
 
         <div className="exc-grid">
           <section aria-labelledby="exc-program">
-            <h2 id="exc-program" className="exc-h2">{t.programTitle}</h2>
-            <ol className="exc-program">
+            <Reveal as="h2" id="exc-program" className="exc-h2">{t.programTitle}</Reveal>
+            <Stagger as="ol" className="exc-program" gap={0.09}>
               {t.program.map(([name, desc], i) => (
-                <li key={name}>
+                <StaggerItem as="li" key={name}>
                   <div className="exc-thumb">
                     <Image src={IMG(t.programImages[i][0])} alt={t.programImages[i][1]} fill sizes="96px" style={{ objectFit: "cover" }} />
                   </div>
@@ -94,11 +98,11 @@ export default async function Excursion({ params }) {
                     <h3>{name}</h3>
                     <p>{desc}</p>
                   </div>
-                </li>
+                </StaggerItem>
               ))}
-            </ol>
+            </Stagger>
           </section>
-          <aside className="exc-side">
+          <Reveal as="aside" className="exc-side" delay={0.15}>
             <section aria-labelledby="exc-options">
               <h2 id="exc-options" className="exc-h2">{t.optionsTitle}</h2>
               <ul className="exc-list">
@@ -126,30 +130,21 @@ export default async function Excursion({ params }) {
                 ))}
               </ul>
             </section>
-          </aside>
+          </Reveal>
         </div>
 
         <section className="exc-gallery-wrap" aria-labelledby="exc-gallery">
-          <h2 id="exc-gallery" className="exc-h2">{t.galleryTitle}</h2>
-          <ul className="exc-gallery">
-            {t.gallery.map(([f, alt], i) => (
-              <li key={f} className={i === 0 || i === 3 ? "is-tall" : i >= 6 ? "is-wide" : ""}>
-                <figure>
-                  <Image src={IMG(f)} alt={alt} fill sizes="(max-width: 760px) 50vw, 25vw" style={{ objectFit: "cover" }} />
-                  <figcaption>{alt}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
+          <Reveal as="h2" id="exc-gallery" className="exc-h2">{t.galleryTitle}</Reveal>
+          <ExcursionGallery locale={locale} />
         </section>
       </div>
 
       <section className="book exc-book" id="reserver-excursion" aria-labelledby="exc-book-title">
         <div className="wrap">
-          <div className="book-head">
+          <Reveal className="book-head">
             <h2 className="h2" id="exc-book-title">{t.book.title}</h2>
             <p className="lead">{t.book.lead}</p>
-          </div>
+          </Reveal>
           <ExcursionBooking locale={locale} />
         </div>
       </section>

@@ -53,6 +53,9 @@ export default async function RootLayout({ children, params }) {
       <body>
         {/* Avant tout affichage : le voile d'ouverture ne se joue qu'une fois par session */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style>
+        </noscript>
         <JsonLd data={siteGraph()} />
         {children}
       </body>

@@ -45,7 +45,7 @@ test.describe("Excursion du samedi", () => {
     await expect(page.getByRole("complementary", { name: "Votre réservation" }).locator(".total dd")).toHaveText("60 €");
     // Seulement 3 places : impossible d'ajouter une 4e personne
     await expect(page.getByRole("button", { name: "Ajouter un adulte" })).toBeDisabled();
-    await page.getByLabel("Balade à cheval").check();
+    await page.getByRole("checkbox", { name: "Balade à cheval" }).check();
     await page.getByLabel("Nom complet").fill("Test Voyageur");
     await page.getByLabel("E-mail").fill("test@example.com");
     await page.getByLabel(/WhatsApp/).fill("+212 600 00 00 00");
@@ -78,6 +78,31 @@ test.describe("Excursion du samedi", () => {
     for (const alt of await imgs.evaluateAll((els) => els.map((e) => e.alt))) expect(alt.length).toBeGreaterThan(10);
     await expect(page.locator(".exc-program img")).toHaveCount(7);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og-excursion\.jpg/);
+  });
+
+  test("galerie : la photo s'ouvre en grand, se parcourt au clavier et se ferme", async ({ page }) => {
+    await prepare(page);
+    await mockDates(page);
+    await page.goto("/fr/excursion-oualidia");
+    await page.locator(".exc-gallery").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: /Agrandir : Étals de légumes/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Photo 1 sur 8")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Fermer" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByText("Photo 2 sur 8")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("sans JavaScript, le titre et le programme restent visibles", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const p = await ctx.newPage();
+    await p.goto("/fr/excursion-oualidia");
+    await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(p.getByRole("heading", { name: "Le souk traditionnel" })).toBeVisible();
+    await ctx.close();
   });
 
   test("l'accueil et le menu mènent à l'excursion", async ({ page }) => {

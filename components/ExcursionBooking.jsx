@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { EXCURSION, excursionQuote } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
 import { LIMITS } from "@/lib/booking";
@@ -43,6 +44,7 @@ export default function ExcursionBooking({ locale }) {
   const [error, setError] = useState(null);
   const [canceled, setCanceled] = useState(false);
   const errorRef = useRef(null);
+  const reduce = useReducedMotion();
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -121,13 +123,23 @@ export default function ExcursionBooking({ locale }) {
           {status === "loading" && <div className="cal-skeleton exc-skeleton" aria-hidden="true" />}
           {status === "ready" && (
             <>
-              <div className="exc-dates" role="radiogroup" aria-label={b.date}>
+              <LayoutGroup id="exc-dates">
+              <motion.div
+                className="exc-dates"
+                role="radiogroup"
+                aria-label={b.date}
+                initial={reduce ? false : "hidden"}
+                animate="show"
+                variants={{ show: { transition: { staggerChildren: 0.04 } } }}
+              >
                 {shown.map((d) => {
                   const off = d.closed || d.left === 0;
                   const on = d.date === date;
                   return (
-                    <button
+                    <motion.button
                       key={d.date}
+                      variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
+                      whileTap={off || reduce ? undefined : { scale: 0.96 }}
                       type="button"
                       role="radio"
                       aria-checked={on}
@@ -139,12 +151,14 @@ export default function ExcursionBooking({ locale }) {
                         setError(null);
                       }}
                     >
+                      {on && <motion.span layoutId="exc-date-pill" className="exc-date-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />}
                       <span className="exc-date-day">{fmt(d.date, { day: "numeric", month: "short" })}</span>
                       <span className="exc-date-left">{d.closed ? b.closed : d.left === 0 ? b.full : b.left(d.left)}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
-              </div>
+              </motion.div>
+              </LayoutGroup>
               {!all && dates.length > SHOWN && (
                 <button type="button" className="text-link" onClick={() => setAll(true)}>{b.more}</button>
               )}
@@ -183,7 +197,20 @@ export default function ExcursionBooking({ locale }) {
             )}
             <div className="total">
               <dt>{b.total}</dt>
-              <dd>{q.total} €</dd>
+              <dd className="exc-total">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={q.total}
+                    initial={reduce ? false : { y: "-60%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={reduce ? undefined : { y: "60%", opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ display: "inline-block" }}
+                  >
+                    {q.total} €
+                  </motion.span>
+                </AnimatePresence>
+              </dd>
             </div>
           </dl>
           {tooFew && <p className="fine">{b.errors.minPeople}</p>}
@@ -212,10 +239,17 @@ export default function ExcursionBooking({ locale }) {
               <input id="ex-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
             </div>
             {error && (
-              <div className="notice error" role="alert" tabIndex={-1} ref={errorRef}>
+              <motion.div
+                initial={reduce ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="notice error"
+                role="alert"
+                tabIndex={-1}
+                ref={errorRef}
+              >
                 {b.errors[error] || b.errors.generic}{" "}
                 {wa && ["payments_off", "maxPeople", "sync"].includes(error) && <a href={wa}>WhatsApp</a>}
-              </div>
+              </motion.div>
             )}
             <button className="btn" type="submit" disabled={!date || sending || tooFew || tooMany} aria-busy={sending}>
               {sending && <span className="spinner" aria-hidden="true" />}

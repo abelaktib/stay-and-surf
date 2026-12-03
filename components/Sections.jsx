@@ -4,6 +4,7 @@ import { getDict } from "@/lib/i18n";
 import { SITE } from "@/lib/config";
 import { EXCURSION } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
+import { Reveal, ArchReveal } from "./Motion";
 
 export function HouseHead({ locale }) {
   const t = getDict(locale).house;
@@ -204,10 +205,10 @@ export function ExcursionTeaser({ locale }) {
   return (
     <section className="exc-teaser" aria-labelledby="exc-teaser-title">
       <div className="wrap exc-teaser-grid">
-        <div className="exc-teaser-img">
+        <ArchReveal className="exc-teaser-img" delay={0}>
           <Image src="/photos/excursion/oualidia-lagune-coucher-soleil.webp" alt={t.gallery[1][1]} fill sizes="(max-width: 760px) 60vw, 300px" style={{ objectFit: "cover" }} />
-        </div>
-        <div>
+        </ArchReveal>
+        <Reveal delay={0.2}>
           <p className="kicker">{t.teaser.kicker}</p>
           <h2 className="h2" id="exc-teaser-title">{t.teaser.title}</h2>
           <p className="lead">{t.teaser.text}</p>
@@ -215,7 +216,7 @@ export function ExcursionTeaser({ locale }) {
             <strong>{EXCURSION.priceAdult} €</strong> {t.priceUnit}
           </p>
           <a className="btn" href={`/${locale}/excursion-oualidia`}>{t.teaser.cta}</a>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
