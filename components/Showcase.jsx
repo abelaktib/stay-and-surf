@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getDict } from "@/lib/i18n";
 import { SITE } from "@/lib/config";
 import { Reveal, Stagger, StaggerItem } from "./Motion";
-import { Icon, StarSticker } from "./Stickers";
+import { Icon, StarSticker, Starfish } from "./Stickers";
 
 /* Sections vitrine de la maison d'hôtes : la table, les équipements, les avis. */
 
@@ -13,7 +13,7 @@ export function Table({ locale }) {
     <section className="table-sec" id="table" aria-labelledby="table-title">
       <div className="wrap">
         <Reveal className="table-head">
-          <h2 className="h2" id="table-title">{t.title}</h2>
+          <h2 className="h2 sf-title" id="table-title"><Starfish className="title-starfish" /><span>{t.title}</span></h2>
           <p className="lead">{t.lead}</p>
         </Reveal>
         <Stagger as="ul" className="table-grid" gap={0.12}>
@@ -92,13 +92,16 @@ export function Reviews({ locale }) {
       <div className="wrap">
         <div className="reviews-top">
           <Reveal className="reviews-head">
-            <h2 className="h2" id="reviews-title">{t.title}</h2>
+            <h2 className="h2 sf-title" id="reviews-title"><Starfish className="title-starfish" tone="light" /><span>{t.title}</span></h2>
             <div className="score-badge">
-              <StarSticker tone="saffron" tilt={-6} size={150} className="score-star">
+              <StarSticker tone="saffron" tilt={-6} size={176} className="score-star">
                 <b>{t.score}</b>
                 <small>{t.outOf}</small>
               </StarSticker>
-              <p>{t.count}</p>
+              <div>
+                <p>{t.count}</p>
+                <p className="fav-badge"><Icon name="star" size={16} /> {t.badge}</p>
+              </div>
             </div>
           </Reveal>
           <Reveal delay={0.1}>
@@ -108,7 +111,7 @@ export function Reviews({ locale }) {
                 <li key={label}>
                   <span>{label}</span>
                   <span className="bar" aria-hidden="true">
-                    <i style={{ width: `${v * 10}%` }} />
+                    <i style={{ width: `${v * 20}%` }} />
                   </span>
                   <b>{v.toLocaleString(locale === "fr" ? "fr-FR" : "en-GB", { minimumFractionDigits: 1 })}</b>
                 </li>
@@ -130,6 +133,29 @@ export function Reviews({ locale }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+export function Welcome({ locale }) {
+  const t = getDict(locale).welcome;
+  return (
+    <section className="welcome" aria-labelledby="welcome-title">
+      <div className="wrap">
+        <Reveal className="welcome-card">
+          <h2 className="h2 sf-title welcome-title" id="welcome-title">
+            <Starfish className="title-starfish" />
+            <span>{t.title}</span>
+          </h2>
+          {t.paras.map((p) => (
+            <p key={p.slice(0, 24)}>{p}</p>
+          ))}
+          <p className="welcome-sign">
+            {t.sign}
+            <span>{t.by}</span>
+          </p>
+        </Reveal>
+      </div>
     </section>
   );
 }

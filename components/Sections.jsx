@@ -5,7 +5,7 @@ import { SITE } from "@/lib/config";
 import { EXCURSION } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
 import { Reveal, ArchReveal } from "./Motion";
-import { StarSticker } from "./Stickers";
+import { StarSticker, Starfish } from "./Stickers";
 import { offersText } from "@/lib/offersText";
 
 export function HouseHead({ locale }) {
@@ -54,7 +54,10 @@ export function Stay({ locale }) {
           <h2 className="h2">{t.title}</h2>
           <div className="price">
             <small>{t.from}</small>
-            <strong>{t.price}</strong>
+            <strong>
+              <Starfish className="price-starfish" />
+              <span className="price-num">{t.price}</span>
+            </strong>
             <StarSticker tone="saffron" tilt={10} size={112} className="price-star">
               {offersText(locale).stayStar}
             </StarSticker>
@@ -221,7 +224,7 @@ export function Footer({ locale }) {
         <div className="wordmark" aria-hidden="true">{SITE.house}</div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Dar Nejma. {t.rights}</span>
-          <span>{locale === "fr" ? "Oualidia, Maroc" : "Oualidia, Morocco"}</span>
+          <span>{locale === "fr" ? "Région de Oualidia, Maroc" : "Oualidia region, Morocco"}</span>
         </div>
       </div>
     </footer>
