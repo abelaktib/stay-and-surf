@@ -151,9 +151,9 @@ test.describe("Réservation", () => {
     await pick(page, "2026-11-03", "2026-11-10");
     const summary = page.getByRole("complementary", { name: "Votre séjour" });
     // B&B : prix de la maison par nuit, quel que soit le nombre de voyageurs
-    await expect(summary.getByText("700 €").first()).toBeVisible();
+    await expect(summary.getByText("399 €").first()).toBeVisible();
     await summary.getByRole("button", { name: "Ajouter un voyageur" }).click();
-    await expect(summary.getByText("700 €").first()).toBeVisible();
+    await expect(summary.getByText("399 €").first()).toBeVisible();
     // Pack surf : 255 € sous 4 personnes, 195 € à partir de 4, plus 57 € par nuit au-delà de 5
     await summary.getByRole("radio", { name: /Séjour surf/ }).check();
     await expect(summary.getByText("1 107 €").first()).toBeVisible();
@@ -311,7 +311,7 @@ test.describe("Direction artistique", () => {
     await expect(offers).toHaveCount(3);
     // Le logement d'abord, le surf et l'excursion en option
     await expect(offers.first()).toHaveClass(/offer-bnb/);
-    await expect(page.locator(".offer-bnb")).toContainText("100 €");
+    await expect(page.locator(".offer-bnb")).toContainText("57 €");
     await expect(page.locator(".offer-stay")).toContainText("195 €");
     await expect(page.locator(".offer-stay .arch-tag")).toHaveText("En option");
     await expect(page.locator(".offer-trip .arch-tag")).toHaveText("En option");
