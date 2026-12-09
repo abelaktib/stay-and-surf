@@ -131,7 +131,8 @@ test.describe("Excursion du samedi", () => {
   test("l'accueil et le menu mènent à l'excursion", async ({ page }) => {
     await prepare(page);
     await page.goto("/en");
-    await expect(page.getByRole("link", { name: "See the day trip" })).toHaveAttribute("href", "/en/excursion-oualidia");
+    await expect(page.locator(".offer-trip a")).toHaveAttribute("href", "/en/excursion-oualidia");
+    await expect(page.locator(".offer-trip")).toContainText("Book a trip");
   });
 
   test("API : les samedis sont renvoyés avec les places", async ({ request }) => {

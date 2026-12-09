@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { getDict } from "@/lib/i18n";
+import { offersText } from "@/lib/offersText";
+import { Stamp, Pill } from "./Stickers";
 
 export const HERO_IMG =
   "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=2400&q=80";
@@ -39,6 +41,7 @@ export function archClip(vw, vh, o) {
 
 export default function Hero({ locale }) {
   const t = getDict(locale).hero;
+  const o = offersText(locale);
   const ref = useRef(null);
   const stage = useRef(null);
   const dims = useRef(null);
@@ -102,14 +105,25 @@ export default function Hero({ locale }) {
                 {t.cta}
               </a>
               <a href={`/${locale}/excursion-oualidia`} className="hero-trip">
-                {t.trip} <span aria-hidden="true">→</span>
+                {t.trip}
               </a>
             </div>
           </div>
+          <ul className="hero-pills" aria-label={locale === "fr" ? "Compris" : "Included"}>
+            {o.heroPills.map(([icon, label]) => (
+              <li key={label}>
+                <Pill icon={icon} tone="glass">{label}</Pill>
+              </li>
+            ))}
+          </ul>
         </motion.div>
 
         <motion.div className="hero-over" style={{ opacity: reduce ? 0 : overOpacity }} aria-hidden="true">
           <motion.p style={{ y: overY }}>{t.over}</motion.p>
+        </motion.div>
+
+        <motion.div className="hero-stamp" style={reduce ? undefined : { opacity: copyOpacity }}>
+          <Stamp text={o.stamp} size={150} tone="saffron" />
         </motion.div>
 
         <motion.span className="hero-cue" style={{ opacity: copyOpacity }} aria-hidden="true">

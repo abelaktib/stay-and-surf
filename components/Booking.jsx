@@ -6,6 +6,8 @@ import { getDict } from "@/lib/i18n";
 import { STAY, SITE } from "@/lib/config";
 import { addDays, nightsBetween, quote } from "@/lib/pricing";
 import { LIMITS } from "@/lib/booking";
+import { offersText } from "@/lib/offersText";
+import { Pill } from "./Stickers";
 
 const pad = (n) => String(n).padStart(2, "0");
 const localToday = () => {
@@ -392,6 +394,13 @@ export default function BookingWidget({ locale }) {
                       {sending && <span className="spinner" aria-hidden="true" />}
                       {sending ? t.paying : t.pay(money(q.dueNow))}
                     </button>
+                    <ul className="trust-pills">
+                      {offersText(locale).bookTrust.map(([icon, label]) => (
+                        <li key={label}>
+                          <Pill icon={icon} tone="soft">{label}</Pill>
+                        </li>
+                      ))}
+                    </ul>
                     <p className="fine">{t.secure}</p>
                   </form>
                 </motion.div>

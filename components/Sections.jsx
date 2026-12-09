@@ -5,6 +5,8 @@ import { SITE } from "@/lib/config";
 import { EXCURSION } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
 import { Reveal, ArchReveal } from "./Motion";
+import { StarSticker } from "./Stickers";
+import { offersText } from "@/lib/offersText";
 
 export function HouseHead({ locale }) {
   const t = getDict(locale).house;
@@ -53,6 +55,9 @@ export function Stay({ locale }) {
           <div className="price">
             <small>{t.from}</small>
             <strong>{t.price}</strong>
+            <StarSticker tone="saffron" tilt={10} size={112} className="price-star">
+              {offersText(locale).stayStar}
+            </StarSticker>
           </div>
           <p className="price-unit">{t.unit}</p>
           <p className="price-note">{t.note}</p>

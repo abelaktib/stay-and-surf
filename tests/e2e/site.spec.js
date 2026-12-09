@@ -282,7 +282,7 @@ test.describe("Retours du propriétaire", () => {
     await expect(page.getByText("Petit-déjeuner et dîner chaque jour")).toBeAttached();
     await expect(page.getByText("Accès à la piscine")).toBeAttached();
     await expect(page.locator(".car-note")).toContainText("moins de 10 minutes en voiture");
-    const bnb = page.getByRole("link", { name: "Demander sur WhatsApp" });
+    const bnb = page.locator(".bnb-card").getByRole("link", { name: "Demander sur WhatsApp" });
     await expect(bnb).toHaveAttribute("href", /wa\.me\/212660432158\?text=/);
     await expect(page.locator(".hero-trip")).toHaveAttribute("href", "/fr/excursion-oualidia");
   });
@@ -294,5 +294,20 @@ test.describe("Retours du propriétaire", () => {
     await expect(page.locator("iframe")).toHaveCount(0);
     await page.getByRole("button", { name: "Play the house video" }).click();
     await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/']")).toHaveCount(1);
+  });
+});
+
+test.describe("Direction artistique", () => {
+  test("formules en vitrine avec stickers, bandeau de réassurance", async ({ page }) => {
+    await prepare(page);
+    await page.goto("/fr");
+    const offers = page.locator(".offer");
+    await expect(offers).toHaveCount(3);
+    await expect(page.locator(".offer-stay")).toContainText("350 €");
+    await expect(page.locator(".offer-trip .arch-tag")).toHaveText("Nouveau");
+    await expect(page.locator(".offer-bnb a")).toHaveAttribute("href", /wa\.me\/212660432158/);
+    // Le bandeau est lu une seule fois par les lecteurs d'écran
+    await expect(page.locator(".trust-row:not([aria-hidden])")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Pourquoi réserver en direct" })).toContainText("Paiement sécurisé par Stripe");
   });
 });
