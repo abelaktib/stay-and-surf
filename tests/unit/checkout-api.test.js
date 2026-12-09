@@ -96,11 +96,11 @@ describe("POST /api/checkout", () => {
 
 describe("POST /api/checkout, formule B&B", () => {
   it("facture la maison à la nuit, quel que soit le nombre de voyageurs", async () => {
-    const r = await call({ ...valid, formula: "bnb", checkOut: "2027-11-12", guests: 5 });
+    const r = await call({ ...valid, formula: "bnb", checkOut: "2027-11-12", guests: 4 });
     expect(r.status).toBe(200);
     const arg = create.mock.calls.at(-1)[0];
-    expect(arg.line_items[0].price_data.unit_amount).toBe(30000);
-    expect(arg.metadata).toMatchObject({ formula: "bnb", total: "300" });
+    expect(arg.line_items[0].price_data.unit_amount).toBe(17100);
+    expect(arg.metadata).toMatchObject({ formula: "bnb", total: "171" });
     expect(arg.line_items[0].price_data.product_data.name).toContain("B&B");
   });
   it("refuse une formule inconnue", async () => {

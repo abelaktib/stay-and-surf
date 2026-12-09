@@ -24,7 +24,6 @@ describe("dates", () => {
 describe("tarifs formule surf", () => {
   it("pack 5 nuits à 195 € par personne dès 4 personnes", () => {
     expect(quote("2026-11-10", "2026-11-15", 4)).toMatchObject({ formula: "surf", nights: 5, perPerson: 195, total: 780, pack: true, dueNow: 780, dueLater: 0 });
-    expect(quote("2026-11-10", "2026-11-15", 6).total).toBe(1170);
   });
   it("pack à 255 € par personne sous 4 personnes", () => {
     expect(quote("2026-11-10", "2026-11-15", 3)).toMatchObject({ perPerson: 255, total: 765 });
@@ -47,7 +46,7 @@ describe("validateStay", () => {
   it("refuse moins de 2 nuits", () => expect(validateStay({ ...ok, checkOut: "2026-11-11" }, none, today)).toBe("minNights"));
   it("refuse plus de 60 nuits", () => expect(validateStay({ ...ok, checkOut: "2027-01-15" }, none, today)).toBe("maxNights"));
   it("refuse une arrivée à plus de 18 mois", () => expect(validateStay({ ...ok, checkIn: "2028-06-01", checkOut: "2028-06-08" }, none, today)).toBe("dates"));
-  it.each([0, 7, 2.5, "2a", true, null, -1])("refuse %s voyageurs", (g) => expect(validateStay({ ...ok, guests: g }, none, today)).toBe("guests"));
+  it.each([0, 5, 7, 2.5, "2a", true, null, -1])("refuse %s voyageurs", (g) => expect(validateStay({ ...ok, guests: g }, none, today)).toBe("guests"));
   it("accepte un nombre de voyageurs en texte", () => expect(validateStay({ ...ok, guests: "4" }, none, today)).toBeNull());
   it("refuse si une nuit est prise", () => expect(validateStay(ok, new Set(["2026-11-13"]), today)).toBe("unavailable"));
   it("autorise un départ le jour d'une arrivée suivante", () => expect(validateStay(ok, new Set(["2026-11-17"]), today)).toBeNull());
@@ -55,8 +54,8 @@ describe("validateStay", () => {
 
 describe("formule B&B (logement seul)", () => {
   it("compte un prix par nuit pour toute la maison", () => {
-    expect(quote("2026-11-10", "2026-11-12", 6, "bnb")).toMatchObject({ formula: "bnb", nights: 2, total: 200 });
-    expect(quote("2026-11-10", "2026-11-12", 1, "bnb").total).toBe(200);
+    expect(quote("2026-11-10", "2026-11-12", 4, "bnb")).toMatchObject({ formula: "bnb", nights: 2, total: 114 });
+    expect(quote("2026-11-10", "2026-11-12", 1, "bnb").total).toBe(114);
   });
   it("accepte 2 nuits en B&B, refuse 1 nuit", () => {
     const s = { checkIn: "2026-11-10", checkOut: "2026-11-12", guests: 2 };
