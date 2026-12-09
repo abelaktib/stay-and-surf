@@ -2678,7 +2678,7 @@ button.text-link {
   line-height: 1;
   color: var(--zellige);
 }
-.offer-price span {
+.offer-price > span {
   font-size: 0.92rem;
   color: rgba(19, 40, 38, 0.75);
 }
@@ -2947,7 +2947,7 @@ button.text-link {
 .score-badge { display: flex; align-items: center; gap: var(--space-5); margin-top: var(--space-5); }
 .score-badge p { margin: 0; color: var(--saffron-light); font-weight: 600; max-width: 16ch; }
 .score-star .sticker-text { display: flex; align-items: baseline; justify-content: center; gap: 1px; }
-.score-star .sticker-text b { font-size: 2.3rem; line-height: 1; }
+.score-star .sticker-text b { font-size: 1.7rem; line-height: 1; }
 .score-star .sticker-text small { font-size: 0.95rem; }
 .score-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .score-bars li {
@@ -2990,3 +2990,39 @@ button.text-link {
 @media (prefers-reduced-motion: reduce) {
   .postcard, .rules-card { transform: none; }
 }
+
+/* ============ Étoile de mer : fond de titres et de prix ============ */
+.starfish { display: block; pointer-events: none; }
+.starfish path { fill: var(--saffron); }
+.starfish.tone-light path { fill: var(--saffron-light); }
+.sf-title { position: relative; isolation: isolate; }
+.sf-title > span { position: relative; }
+.title-starfish {
+  position: absolute; z-index: -1; width: 1.9em; height: 1.9em;
+  left: -0.55em; top: -0.62em; opacity: 0.32; transform: rotate(-14deg);
+}
+.reviews .title-starfish { opacity: 0.22; }
+.offer-price strong, .price strong { position: relative; isolation: isolate; display: inline-block; }
+.price-num { position: relative; }
+.price-starfish {
+  position: absolute; z-index: -1; width: 2.3em; height: 2.3em;
+  left: 50%; top: 50%; opacity: 0.38; transform: translate(-50%, -50%) rotate(12deg);
+}
+
+/* Bienvenue : le mot de l'hôte */
+.welcome { padding: 0 0 clamp(64px, 9vw, 120px); }
+.welcome-card {
+  max-width: 760px; margin: 0 auto; background: var(--sticker-white, #fbf7ee);
+  border: 2px solid var(--ink); border-radius: 28px; padding: clamp(28px, 5vw, 56px);
+  box-shadow: 6px 8px 0 var(--zellige);
+}
+.welcome-card p { margin: 0 0 var(--space-4); max-width: 62ch; font-size: 1.08rem; line-height: 1.65; }
+.welcome-title { margin-bottom: var(--space-5); }
+.welcome-sign { font-family: var(--display); font-size: 1.5rem !important; margin-top: var(--space-5) !important; display: grid; gap: 4px; }
+.welcome-sign span { font-family: var(--body, inherit); font-size: 1rem; color: #4a5a55; }
+.fav-badge {
+  display: inline-flex !important; gap: 6px; align-items: center; margin-top: 10px !important;
+  background: var(--sticker-white, #fbf7ee); color: var(--ink) !important; border-radius: 999px;
+  padding: 6px 12px; font-size: .9rem; white-space: nowrap; box-shadow: 2px 3px 0 rgba(0,0,0,.28);
+}
+.price .price-starfish { width: 1.2em; height: 1.2em; opacity: 0.2; }

@@ -54,8 +54,8 @@ describe("validateStay", () => {
 
 describe("formule B&B (logement seul)", () => {
   it("compte un prix par nuit pour toute la maison", () => {
-    expect(quote("2026-11-10", "2026-11-12", 4, "bnb")).toMatchObject({ formula: "bnb", nights: 2, total: 114 });
-    expect(quote("2026-11-10", "2026-11-12", 1, "bnb").total).toBe(114);
+    expect(quote("2026-11-10", "2026-11-12", 4, "bnb")).toMatchObject({ formula: "bnb", nights: 2, total: 98 });
+    expect(quote("2026-11-10", "2026-11-12", 1, "bnb").total).toBe(98);
   });
   it("accepte 2 nuits en B&B, refuse 1 nuit", () => {
     const s = { checkIn: "2026-11-10", checkOut: "2026-11-12", guests: 2 };

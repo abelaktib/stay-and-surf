@@ -2,7 +2,7 @@ import Image from "next/image";
 import { offersText } from "@/lib/offersText";
 import { getDict } from "@/lib/i18n";
 import { SITE } from "@/lib/config";
-import { ArchTag, StarSticker, Pill, Icon } from "./Stickers";
+import { ArchTag, StarSticker, Pill, Icon, Starfish } from "./Stickers";
 import { Reveal, Stagger, StaggerItem } from "./Motion";
 
 // Lien d'une formule : ancre de la page, page dédiée ou WhatsApp avec message prêt
@@ -22,7 +22,7 @@ export default function Offers({ locale }) {
     <section className="offers" id="formules" aria-labelledby="offers-title">
       <div className="wrap">
         <Reveal className="offers-head">
-          <h2 className="h2" id="offers-title">{t.title}</h2>
+          <h2 className="h2 sf-title" id="offers-title"><Starfish className="title-starfish" /><span>{t.title}</span></h2>
           <p className="lead">{t.lead}</p>
         </Reveal>
         <Stagger as="ul" className="offers-grid" gap={0.12}>
@@ -43,7 +43,10 @@ export default function Offers({ locale }) {
                     <h3>{o.title}</h3>
                     <p className="offer-price">
                       {o.from && <small>{o.from} </small>}
-                      <strong>{o.price}</strong>
+                      <strong>
+                        <Starfish className="price-starfish" />
+                        <span className="price-num">{o.price}</span>
+                      </strong>
                       <span>{o.unit}</span>
                     </p>
                     <ul className="offer-pills">

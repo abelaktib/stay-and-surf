@@ -7,7 +7,7 @@ import Night from "@/components/Night";
 import VideoTour from "@/components/VideoTour";
 import Offers from "@/components/Offers";
 import TrustBand from "@/components/TrustBand";
-import { Table, Amenities, Reviews } from "@/components/Showcase";
+import { Table, Amenities, Reviews, Welcome } from "@/components/Showcase";
 import BookingSection from "@/components/BookingSection";
 import StickyBook from "@/components/StickyBook";
 import { HouseHead, Stay, Place, Faq, Footer } from "@/components/Sections";
@@ -24,6 +24,7 @@ export default async function Home({ params }) {
       <main id="contenu" tabIndex={-1}>
         <Hero locale={locale} />
         <Intro locale={locale} />
+        <Welcome locale={locale} />
         <Offers locale={locale} />
         <TrustBand locale={locale} />
         <HouseHead locale={locale} />

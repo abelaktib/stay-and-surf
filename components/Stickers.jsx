@@ -17,6 +17,32 @@ const starPoints = (outer, inner, n = 8, c = 50) => {
 };
 
 /** Étoile à huit branches avec un texte court au centre (prix, argument fort) */
+/**
+ * Silhouette d'étoile de mer : cinq bras arrondis, tracé polaire lissé.
+ * R : rayon du bout des bras, r : rayon au creux entre deux bras.
+ */
+export function starfishPath(R = 48, r = 22, cx = 50, cy = 50, steps = 150) {
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const k = Math.pow((1 + Math.cos(5 * a)) / 2, 1.7);
+    const rad = r + (R - r) * k;
+    const x = cx + rad * Math.cos(a - Math.PI / 2);
+    const y = cy + rad * Math.sin(a - Math.PI / 2);
+    d += `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return d + "Z";
+}
+
+/** Étoile de mer décorative, placée derrière un prix ou un titre */
+export function Starfish({ className = "", tone = "saffron" }) {
+  return (
+    <svg className={`starfish tone-${tone} ${className}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d={starfishPath(49, 21)} />
+    </svg>
+  );
+}
+
 export function StarSticker({ children, tone = "saffron", tilt = -8, size = 128, className = "" }) {
   return (
     <span
@@ -24,8 +50,8 @@ export function StarSticker({ children, tone = "saffron", tilt = -8, size = 128,
       style={{ "--tilt": `${tilt}deg`, "--size": `${size}px` }}
     >
       <svg viewBox="-4 -4 108 108" aria-hidden="true">
-        <polygon points={starPoints(52, 38)} className="sticker-cut" />
-        <polygon points={starPoints(48, 35)} className="sticker-fill" />
+        <path d={starfishPath(54, 30)} className="sticker-cut" />
+        <path d={starfishPath(50, 27)} className="sticker-fill" />
       </svg>
       <span className="sticker-text">{children}</span>
     </span>

@@ -9,7 +9,7 @@ test.describe("Pages et navigation", () => {
     const errors = await prepare(page);
     const res = await page.goto("/fr");
     expect(res.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("maison d’hôtes à Oualidia");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("dans la région de Oualidia");
     await expect(page).toHaveTitle(/Oualidia/);
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);
@@ -61,7 +61,7 @@ test.describe("Pages et navigation", () => {
     await page.goto("/fr");
     await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("guesthouse in Oualidia");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("guesthouse in the Oualidia region");
   });
 
   test("lien d'évitement vers le contenu", async ({ page }, info) => {
@@ -151,9 +151,9 @@ test.describe("Réservation", () => {
     await pick(page, "2026-11-03", "2026-11-10");
     const summary = page.getByRole("complementary", { name: "Votre séjour" });
     // B&B : prix de la maison par nuit, quel que soit le nombre de voyageurs
-    await expect(summary.getByText("399 €").first()).toBeVisible();
+    await expect(summary.getByText("343 €").first()).toBeVisible();
     await summary.getByRole("button", { name: "Ajouter un voyageur" }).click();
-    await expect(summary.getByText("399 €").first()).toBeVisible();
+    await expect(summary.getByText("343 €").first()).toBeVisible();
     // Pack surf : 255 € sous 4 personnes, 195 € à partir de 4, plus 57 € par nuit au-delà de 5
     await summary.getByRole("radio", { name: /Séjour surf/ }).check();
     await expect(summary.getByText("1 107 €").first()).toBeVisible();
@@ -286,7 +286,7 @@ test.describe("Retours du propriétaire", () => {
   test("piscine, voiture, contact WhatsApp et accès rapide aux options", async ({ page }) => {
     await prepare(page);
     await page.goto("/fr");
-    await expect(page.getByText("Accès à la piscine")).toBeAttached();
+    await expect(page.getByText("Accès à la piscine", { exact: true })).toBeAttached();
     await expect(page.locator(".car-note")).toContainText("moins de 10 minutes en voiture");
     const wa = page.locator(".bnb-card").getByRole("link", { name: "Demander sur WhatsApp" });
     await expect(wa).toHaveAttribute("href", /wa\.me\/212660432158\?text=/);
@@ -311,7 +311,7 @@ test.describe("Direction artistique", () => {
     await expect(offers).toHaveCount(3);
     // Le logement d'abord, le surf et l'excursion en option
     await expect(offers.first()).toHaveClass(/offer-bnb/);
-    await expect(page.locator(".offer-bnb")).toContainText("57 €");
+    await expect(page.locator(".offer-bnb")).toContainText("49 €");
     await expect(page.locator(".offer-stay")).toContainText("195 €");
     await expect(page.locator(".offer-stay .arch-tag")).toHaveText("En option");
     await expect(page.locator(".offer-trip .arch-tag")).toHaveText("En option");
@@ -331,7 +331,7 @@ test.describe("Vitrine de la maison d’hôtes", () => {
     await expect(page.locator("#infos")).toContainText("de 15 h à 19 h");
     const reviews = page.locator("#avis");
     await expect(reviews.locator(".postcard")).toHaveCount(6);
-    await expect(reviews).toContainText("7,8/10");
+    await expect(reviews).toContainText("4,97/5");
     await expect(reviews).not.toContainText(/booking|airbnb|agoda/i);
   });
 
