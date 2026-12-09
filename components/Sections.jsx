@@ -5,6 +5,8 @@ import { SITE } from "@/lib/config";
 import { EXCURSION } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
 import { Reveal, ArchReveal } from "./Motion";
+import { StarSticker } from "./Stickers";
+import { offersText } from "@/lib/offersText";
 
 export function HouseHead({ locale }) {
   const t = getDict(locale).house;
@@ -53,13 +55,16 @@ export function Stay({ locale }) {
           <div className="price">
             <small>{t.from}</small>
             <strong>{t.price}</strong>
+            <StarSticker tone="saffron" tilt={10} size={112} className="price-star">
+              {offersText(locale).stayStar}
+            </StarSticker>
           </div>
           <p className="price-unit">{t.unit}</p>
           <p className="price-note">{t.note}</p>
-          <a href={`/${locale}#reserver`} className="btn">
+          <a href={`/${locale}?formule=surf#reserver`} className="btn">
             {t.cta}
           </a>
-          {/* Offre « logement seul » pour les groupes, tarif sur demande */}
+          {/* Une question avant de réserver : contact direct sur WhatsApp */}
           <Reveal className="bnb-card" delay={0.1}>
             <h3>{t.bnb.title}</h3>
             <p>{t.bnb.text}</p>
@@ -185,7 +190,7 @@ export function Footer({ locale }) {
           <div style={{ maxWidth: 320 }}>
             <a href={`/${locale}`} className="brand" style={{ color: "var(--sand)" }} translate="no">
               <Star />
-              Stay &amp; Surf
+              Dar Nejma
             </a>
             <p style={{ opacity: 0.75 }}>{t.tagline}</p>
           </div>
@@ -215,7 +220,7 @@ export function Footer({ locale }) {
         </div>
         <div className="wordmark" aria-hidden="true">{SITE.house}</div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Stay &amp; Surf. {t.rights}</span>
+          <span>© {new Date().getFullYear()} Dar Nejma. {t.rights}</span>
           <span>{locale === "fr" ? "Oualidia, Maroc" : "Oualidia, Morocco"}</span>
         </div>
       </div>

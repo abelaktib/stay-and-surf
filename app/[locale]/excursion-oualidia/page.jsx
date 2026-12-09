@@ -4,6 +4,8 @@ import JsonLd from "@/components/JsonLd";
 import ExcursionBooking from "@/components/ExcursionBooking";
 import ExcursionGallery from "@/components/ExcursionGallery";
 import { Reveal, Stagger, StaggerItem, ArchReveal, LineTitle } from "@/components/Motion";
+import { StarSticker, ArchTag, Pill } from "@/components/Stickers";
+import { offersText } from "@/lib/offersText";
 import { excursionText } from "@/lib/excursionText";
 import { EXCURSION } from "@/lib/excursion";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
@@ -73,6 +75,7 @@ export default async function Excursion({ params }) {
               <a className="btn" href="#reserver-excursion">{t.book.title}</a>
             </Reveal>
           </div>
+          <div className="exc-hero-wrap">
           <ArchReveal className="exc-hero-img">
             <Image
               src={IMG("oualidia-lagune-coucher-soleil")}
@@ -83,6 +86,11 @@ export default async function Excursion({ params }) {
               style={{ objectFit: "cover" }}
             />
           </ArchReveal>
+            <StarSticker tone="saffron" tilt={-9} size={124} className="exc-hero-star">
+              {offersText(locale).tripStar}
+            </StarSticker>
+            <ArchTag tone="brick" tilt={4} className="exc-hero-tag">{locale === "fr" ? "Nouveau" : "New"}</ArchTag>
+          </div>
         </header>
 
         <div className="exc-grid">

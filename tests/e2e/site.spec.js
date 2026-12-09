@@ -9,7 +9,7 @@ test.describe("Pages et navigation", () => {
     const errors = await prepare(page);
     const res = await page.goto("/fr");
     expect(res.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Surfer Oualidia");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("maison d’hôtes à Oualidia");
     await expect(page).toHaveTitle(/Oualidia/);
     await page.waitForLoadState("networkidle");
     expect(errors).toEqual([]);
@@ -34,7 +34,7 @@ test.describe("Pages et navigation", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
     await expect(page.locator('link[hreflang="fr"]')).toHaveCount(1);
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
-    expect(blocks.some((b) => b["@type"] === "VacationRental")).toBe(true);
+    expect(blocks.some((b) => b["@type"] === "BedAndBreakfast")).toBe(true);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.jpg/);
   });
 
@@ -61,7 +61,7 @@ test.describe("Pages et navigation", () => {
     await page.goto("/fr");
     await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Surf Oualidia");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("guesthouse in Oualidia");
   });
 
   test("lien d'évitement vers le contenu", async ({ page }, info) => {
@@ -100,7 +100,7 @@ test.describe("Menu mobile", () => {
     await expect(dialog).toBeHidden();
     await expect(btn).toBeFocused();
     await btn.click();
-    await dialog.getByRole("link", { name: "Le séjour" }).click();
+    await dialog.getByRole("link", { name: "Surf", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/#sejour$/);
   });
@@ -150,9 +150,15 @@ test.describe("Réservation", () => {
     }
     await pick(page, "2026-11-03", "2026-11-10");
     const summary = page.getByRole("complementary", { name: "Votre séjour" });
+    // B&B : prix de la maison par nuit, quel que soit le nombre de voyageurs
     await expect(summary.getByText("700 €").first()).toBeVisible();
     await summary.getByRole("button", { name: "Ajouter un voyageur" }).click();
-    await expect(summary.getByText("1 050 €").first()).toBeVisible();
+    await expect(summary.getByText("700 €").first()).toBeVisible();
+    // Pack surf : 255 € sous 4 personnes, 195 € à partir de 4, plus 57 € par nuit au-delà de 5
+    await summary.getByRole("radio", { name: /Séjour surf/ }).check();
+    await expect(summary.getByText("1 107 €").first()).toBeVisible();
+    await summary.getByRole("button", { name: "Ajouter un voyageur" }).click();
+    await expect(summary.getByText("1 236 €").first()).toBeVisible();
     await page.getByLabel("Nom complet").fill("Test Voyageur");
     await page.getByLabel("E-mail").fill("test@example.com");
     await page.getByRole("button", { name: /Payer .* et réserver/ }).click();
@@ -179,13 +185,14 @@ test.describe("Réservation", () => {
     await prepare(page, { blocked });
     await page.goto("/fr");
     await page.locator("#reserver").scrollIntoViewIfNeeded();
-    // 7 nuits à partir du 16 novembre traverseraient les nuits prises
-    await expect(page.locator('button[data-d="2026-11-16"]')).toBeDisabled();
+    // 2 nuits à partir du 19 novembre traverseraient une nuit prise
+    await expect(page.locator('button[data-d="2026-11-19"]')).toBeDisabled();
+    await expect(page.locator('button[data-d="2026-11-18"]')).toBeEnabled();
     await page.locator('button[data-d="2026-11-03"]').click();
     await expect(page.getByRole("status").filter({ hasText: "départ" })).toBeVisible();
-    // Départ avant 7 nuits : refusé avec une explication
-    await page.locator('button[data-d="2026-11-06"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "7 nuits minimum" })).toBeVisible();
+    // Départ le lendemain : refusé avec une explication
+    await page.locator('button[data-d="2026-11-04"]').click();
+    await expect(page.getByRole("status").filter({ hasText: "2 nuits minimum" })).toBeVisible();
     await expect(page.getByText("Sélectionnez vos dates pour voir le prix.")).toHaveCount(0);
   });
 
@@ -276,15 +283,14 @@ test.describe("Préférences", () => {
 });
 
 test.describe("Retours du propriétaire", () => {
-  test("repas, piscine, voiture, offre B&B et accès rapide à l'excursion", async ({ page }) => {
+  test("piscine, voiture, contact WhatsApp et accès rapide aux options", async ({ page }) => {
     await prepare(page);
     await page.goto("/fr");
-    await expect(page.getByText("Petit-déjeuner et dîner chaque jour")).toBeAttached();
     await expect(page.getByText("Accès à la piscine")).toBeAttached();
     await expect(page.locator(".car-note")).toContainText("moins de 10 minutes en voiture");
-    const bnb = page.getByRole("link", { name: "Demander sur WhatsApp" });
-    await expect(bnb).toHaveAttribute("href", /wa\.me\/212660432158\?text=/);
-    await expect(page.locator(".hero-trip")).toHaveAttribute("href", "/fr/excursion-oualidia");
+    const wa = page.locator(".bnb-card").getByRole("link", { name: "Demander sur WhatsApp" });
+    await expect(wa).toHaveAttribute("href", /wa\.me\/212660432158\?text=/);
+    await expect(page.locator(".hero-trip")).toHaveAttribute("href", "/fr#formules");
   });
 
   test("la vidéo ne charge YouTube qu'au clic", async ({ page }) => {
@@ -294,5 +300,45 @@ test.describe("Retours du propriétaire", () => {
     await expect(page.locator("iframe")).toHaveCount(0);
     await page.getByRole("button", { name: "Play the house video" }).click();
     await expect(page.locator("iframe[src*='youtube-nocookie.com/embed/']")).toHaveCount(1);
+  });
+});
+
+test.describe("Direction artistique", () => {
+  test("formules en vitrine avec stickers, bandeau de réassurance", async ({ page }) => {
+    await prepare(page);
+    await page.goto("/fr");
+    const offers = page.locator(".offer");
+    await expect(offers).toHaveCount(3);
+    // Le logement d'abord, le surf et l'excursion en option
+    await expect(offers.first()).toHaveClass(/offer-bnb/);
+    await expect(page.locator(".offer-bnb")).toContainText("100 €");
+    await expect(page.locator(".offer-stay")).toContainText("195 €");
+    await expect(page.locator(".offer-stay .arch-tag")).toHaveText("En option");
+    await expect(page.locator(".offer-trip .arch-tag")).toHaveText("En option");
+    await expect(page.locator(".offer-bnb a")).toHaveAttribute("href", "/fr#reserver");
+    // Le bandeau est lu une seule fois par les lecteurs d'écran
+    await expect(page.locator(".trust-row:not([aria-hidden])")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Pourquoi réserver en direct" })).toContainText("Paiement sécurisé par Stripe");
+  });
+});
+
+test.describe("Vitrine de la maison d’hôtes", () => {
+  test("table, équipements et avis sans provenance", async ({ page }) => {
+    await prepare(page);
+    await page.goto("/fr");
+    await expect(page.getByRole("heading", { name: "La table de Dar Nejma" })).toBeAttached();
+    await expect(page.locator("#infos")).toContainText("Parking privé gratuit");
+    await expect(page.locator("#infos")).toContainText("de 15 h à 19 h");
+    const reviews = page.locator("#avis");
+    await expect(reviews.locator(".postcard")).toHaveCount(6);
+    await expect(reviews).toContainText("7,8/10");
+    await expect(reviews).not.toContainText(/booking|airbnb|agoda/i);
+  });
+
+  test("le lien du pack surf présélectionne la formule", async ({ page }, info) => {
+    test.skip(isMobile(info), "logique identique");
+    await prepare(page);
+    await page.goto("/fr?formule=surf#reserver");
+    await expect(page.getByRole("radio", { name: /Séjour surf/ })).toBeChecked();
   });
 });

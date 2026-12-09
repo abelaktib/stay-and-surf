@@ -5,6 +5,8 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import { EXCURSION, excursionQuote } from "@/lib/excursion";
 import { excursionText } from "@/lib/excursionText";
 import { LIMITS } from "@/lib/booking";
+import { offersText } from "@/lib/offersText";
+import { Pill } from "./Stickers";
 import { SITE } from "@/lib/config";
 
 const SHOWN = 8;
@@ -264,7 +266,14 @@ export default function ExcursionBooking({ locale }) {
               {sending && <span className="spinner" aria-hidden="true" />}
               {sending ? b.paying : b.pay(q.total)}
             </button>
-            <p className="fine">{b.secure}</p>
+            <ul className="trust-pills">
+                      {offersText(locale).tripTrust.map(([icon, label]) => (
+                        <li key={label}>
+                          <Pill icon={icon} tone="soft">{label}</Pill>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="fine">{b.secure}</p>
           </form>
           {wa && (
             <p className="fine" style={{ marginTop: 16 }}>

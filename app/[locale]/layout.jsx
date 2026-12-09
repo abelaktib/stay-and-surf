@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
     },
     openGraph: {
       type: "website",
-      siteName: `${SITE.name}, ${SITE.house}`,
+      siteName: SITE.name,
       title: t.title,
       description: t.description,
       url: `/${locale}`,

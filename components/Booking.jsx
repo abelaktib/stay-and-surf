@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getDict } from "@/lib/i18n";
-import { STAY, SITE } from "@/lib/config";
-import { addDays, nightsBetween, quote } from "@/lib/pricing";
+import { STAY, SITE, BNB, SURF } from "@/lib/config";
+import { addDays, nightsBetween, quote, minNightsFor } from "@/lib/pricing";
 import { LIMITS } from "@/lib/booking";
+import { offersText } from "@/lib/offersText";
+import { Pill } from "./Stickers";
 
 const pad = (n) => String(n).padStart(2, "0");
 const localToday = () => {
@@ -36,6 +38,7 @@ export default function BookingWidget({ locale }) {
   const [checkOut, setCheckOut] = useState(null);
   const [hover, setHover] = useState(null);
   const [guests, setGuests] = useState(2);
+  const [formula, setFormula] = useState("bnb");
   const [hint, setHint] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [sending, setSending] = useState(false);
@@ -64,7 +67,9 @@ export default function BookingWidget({ locale }) {
   useEffect(() => {
     setToday(localToday());
     load();
-    if (new URLSearchParams(location.search).get("annule")) setCanceled(true);
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("annule")) setCanceled(true);
+    if (qs.get("formule") === "surf") setFormula("surf");
     // Retour arrière depuis Stripe (cache du navigateur) : le bouton redevient actif
     const onShow = (e) => e.persisted && setSending(false);
     window.addEventListener("pageshow", onShow);
@@ -89,12 +94,12 @@ export default function BookingWidget({ locale }) {
   // Une arrivée est possible si les nuits du séjour minimum sont libres
   const canStart = (d) => {
     if (!blocked || !today || d < today) return false;
-    for (let i = 0; i < STAY.minNights; i++) if (isBlocked(addDays(d, i))) return false;
+    for (let i = 0; i < minNightsFor(formula); i++) if (isBlocked(addDays(d, i))) return false;
     return true;
   };
 
   const selectingOut = checkIn && !checkOut;
-  const minOut = checkIn ? addDays(checkIn, STAY.minNights) : null;
+  const minOut = checkIn ? addDays(checkIn, minNightsFor(formula)) : null;
   const maxOut = useMemo(() => {
     if (!checkIn || !blocked) return null;
     for (let i = 0; i < 400; i++) {
@@ -135,7 +140,7 @@ export default function BookingWidget({ locale }) {
   };
 
   const end = checkOut || (selectingOut && hover && validOut(hover) ? hover : null);
-  const q = checkIn && checkOut ? quote(checkIn, checkOut, guests) : null;
+  const q = checkIn && checkOut ? quote(checkIn, checkOut, guests, formula) : null;
 
   const months = today
     ? [0, 1].map((k) => {
@@ -168,7 +173,7 @@ export default function BookingWidget({ locale }) {
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ checkIn, checkOut, guests, locale, ...form }),
+        body: JSON.stringify({ checkIn, checkOut, guests, formula, locale, ...form }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) {
@@ -308,6 +313,16 @@ export default function BookingWidget({ locale }) {
 
           <aside className="panel summary" aria-labelledby="bk-summary">
             <h3 id="bk-summary">{t.selected}</h3>
+            <fieldset className="formula-pick">
+              <legend>{t.formula}</legend>
+              {["bnb", "surf"].map((f) => (
+                <label key={f} className={`formula-opt ${formula === f ? "is-on" : ""}`}>
+                  <input type="radio" name="formula" value={f} checked={formula === f} onChange={() => { setFormula(f); setError(""); }} />
+                  <span className="formula-name">{t.formulas[f].name}</span>
+                  <small>{t.formulas[f].note(f === "bnb" ? BNB.nightlyPrice : SURF.packPriceGroup)}</small>
+                </label>
+              ))}
+            </fieldset>
             <div className="picked">
               <div>
                 <small>{t.checkIn}</small>
@@ -343,10 +358,17 @@ export default function BookingWidget({ locale }) {
                   transition={{ duration: 0.35 }}
                 >
                   <dl className="lines" aria-live="polite">
-                    <div>
-                      <dt>{t.nights(q.nights)}, {money(q.perPerson)} {t.perPerson}</dt>
-                      <dd>× {q.guests}</dd>
-                    </div>
+                    {q.formula === "bnb" ? (
+                      <div>
+                        <dt>{t.nights(q.nights)}, {money(q.perNight)} {t.perNight}</dt>
+                        <dd>{t.wholeHouse}</dd>
+                      </div>
+                    ) : (
+                      <div>
+                        <dt>{q.pack ? t.surfPack(q.nights, q.guests >= SURF.groupSize) : t.nights(q.nights)}, {money(q.perPerson)} {t.perPerson}</dt>
+                        <dd>× {q.guests}</dd>
+                      </div>
+                    )}
                     <div className="total">
                       <dt>{t.total}</dt>
                       <dd>{money(q.total)}</dd>
@@ -392,6 +414,13 @@ export default function BookingWidget({ locale }) {
                       {sending && <span className="spinner" aria-hidden="true" />}
                       {sending ? t.paying : t.pay(money(q.dueNow))}
                     </button>
+                    <ul className="trust-pills">
+                      {offersText(locale).bookTrust.map(([icon, label]) => (
+                        <li key={label}>
+                          <Pill icon={icon} tone="soft">{label}</Pill>
+                        </li>
+                      ))}
+                    </ul>
                     <p className="fine">{t.secure}</p>
                   </form>
                 </motion.div>
