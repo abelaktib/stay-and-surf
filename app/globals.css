@@ -3026,3 +3026,31 @@ button.text-link {
   padding: 6px 12px; font-size: .9rem; white-space: nowrap; box-shadow: 2px 3px 0 rgba(0,0,0,.28);
 }
 .price .price-starfish { width: 1.2em; height: 1.2em; opacity: 0.2; }
+
+/* ============ Blog ============ */
+.blog { padding-bottom: clamp(64px, 9vw, 120px); }
+.blog-head { max-width: 720px; margin: var(--space-5) 0 clamp(32px, 5vw, 56px); }
+.blog-head .lead { margin-top: var(--space-4); }
+.blog-grid {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(20px, 3vw, 36px);
+}
+.post-card a {
+  display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none;
+  background: var(--sticker-white, #fbf7ee); border: 2px solid var(--ink); border-radius: 22px; overflow: hidden;
+  box-shadow: 4px 6px 0 rgba(19, 40, 38, 0.28); transition: transform .2s, box-shadow .2s;
+}
+.post-card a:hover { transform: translate(-2px, -2px); box-shadow: 6px 8px 0 var(--saffron); }
+.post-card a:focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+.post-card-img { position: relative; aspect-ratio: 16 / 10; border-bottom: 2px solid var(--ink); }
+.post-card h2 { font-family: var(--display); font-size: 1.35rem; line-height: 1.15; margin: var(--space-5) var(--space-5) var(--space-2); }
+.post-card p { margin: 0 var(--space-5) var(--space-4); color: #4a5a55; }
+.post-card-more { margin: auto var(--space-5) var(--space-5); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.guide-section p a { text-decoration: underline; text-underline-offset: 3px; }
+.post-faq details { border-bottom: 2px dotted var(--line); padding: var(--space-3) 0; }
+.post-faq summary { cursor: pointer; font-weight: 600; }
+.post-faq summary:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.post-faq details p { margin: var(--space-3) 0 0; }
+.post-related { margin-top: clamp(40px, 6vw, 64px); }
+.post-related ul { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .post-card a { transition: none; } .post-card a:hover { transform: none; } }

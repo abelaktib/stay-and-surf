@@ -43,7 +43,7 @@ test.describe("SEO", () => {
 
   test("chaque page indexable a un titre et une description uniques", async ({ page }) => {
     const seen = new Map();
-    for (const path of ["/fr", "/en", "/fr/surf-oualidia", "/en/surf-oualidia", "/fr/excursion-oualidia", "/en/excursion-oualidia", "/fr/informations-legales", "/en/informations-legales"]) {
+    for (const path of ["/fr", "/en", "/fr/surf-oualidia", "/en/surf-oualidia", "/fr/excursion-oualidia", "/en/excursion-oualidia", "/fr/informations-legales", "/en/informations-legales", "/fr/blog", "/en/blog", ...["que-faire-a-oualidia", "quand-partir-a-oualidia", "huitres-oualidia", "comment-aller-a-oualidia", "ou-dormir-a-oualidia"].flatMap((s) => [`/fr/blog/${s}`, `/en/blog/${s}`])]) {
       await page.goto(path);
       const title = await page.title();
       const desc = await page.locator('meta[name="description"]').getAttribute("content");
@@ -62,4 +62,21 @@ test("le changement de langue garde la page en cours", async ({ page }, info) =>
   await page.goto("/fr/surf-oualidia");
   await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/surf-oualidia$/);
+});
+
+test.describe("Blog et questions fréquentes", () => {
+  test("le blog liste les articles et chaque article publie ses questions", async ({ page, request }) => {
+    await page.goto("/fr/blog");
+    await expect(page.locator("h1")).toContainText("Le blog de Dar Nejma");
+    await expect(page.locator(".post-card")).toHaveCount(6);
+    await page.goto("/fr/blog/que-faire-a-oualidia");
+    await expect(page.locator(".guide-section h2").first()).toContainText("?");
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const faq = ld.map((x) => JSON.parse(x)).find((b) => b["@type"] === "FAQPage");
+    expect(faq.mainEntity.length).toBeGreaterThan(5);
+    expect(faq.mainEntity[0].acceptedAnswer.text.length).toBeGreaterThan(80);
+    await expect(page.locator('.guide-section a[href="/fr/blog/huitres-oualidia"]')).toBeAttached();
+    const map = await (await request.get("/sitemap.xml")).text();
+    expect(map).toContain("/en/blog/huitres-oualidia");
+  });
 });
