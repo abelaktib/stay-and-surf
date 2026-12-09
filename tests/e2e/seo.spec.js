@@ -32,7 +32,7 @@ test.describe("SEO", () => {
     await page.goto("/fr");
     await expect(page.locator('main a[href="/fr/surf-oualidia"]').first()).toBeAttached();
     const t = types(await ld(page));
-    for (const x of ["Organization", "WebSite", "VacationRental"]) expect(t).toContain(x);
+    for (const x of ["Organization", "WebSite", "BedAndBreakfast"]) expect(t).toContain(x);
   });
 
   test("le sitemap liste le guide avec ses alternatives de langue", async ({ request }) => {

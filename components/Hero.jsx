@@ -7,8 +7,7 @@ import { getDict } from "@/lib/i18n";
 import { offersText } from "@/lib/offersText";
 import { Stamp, Pill } from "./Stickers";
 
-export const HERO_IMG =
-  "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=2400&q=80";
+export const HERO_IMG = "/photos/salon.webp";
 
 /**
  * Géométrie de la porte en arche, en pixels, relative à la scène du héros.
@@ -80,10 +79,11 @@ export default function Hero({ locale }) {
           <motion.div className="hero-img" style={{ scale: imgScale }}>
             <Image
               src={HERO_IMG}
-              alt={locale === "fr" ? "Surfeur dans une vague de l’Atlantique" : "Surfer riding an Atlantic wave"}
+              alt={locale === "fr" ? "Le salon de Dar Nejma, son sol en zellige vert et ses banquettes marocaines" : "Dar Nejma’s living room with green zellige floors and Moroccan banquettes"}
               fill
               priority
               fetchPriority="high"
+              style={{ objectPosition: "72% 60%" }}
               sizes="(max-width: 759px) 100vw, 100vw"
             />
           </motion.div>
@@ -104,7 +104,7 @@ export default function Hero({ locale }) {
               <a href={`/${locale}#reserver`} className="btn">
                 {t.cta}
               </a>
-              <a href={`/${locale}/excursion-oualidia`} className="hero-trip">
+              <a href={`/${locale}#formules`} className="hero-trip">
                 {t.trip}
               </a>
             </div>

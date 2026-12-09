@@ -57,6 +57,7 @@ export default function Header({ locale, solid = false }) {
   const base = `/${locale}`;
   const links = [
     ["#maison", t.house],
+    ["#table", t.table],
     ["#sejour", t.stay],
     ["#oualidia", t.place],
     ["/excursion-oualidia", t.trip],
@@ -79,7 +80,7 @@ export default function Header({ locale, solid = false }) {
         <div className="wrap header-inner">
           <a href={base} className="brand" aria-label={t.home} translate="no">
             <Star />
-            Stay &amp; Surf
+            Dar Nejma
           </a>
           <nav className="nav" aria-label={t.label}>
             {links.map(([h, l]) => (
@@ -129,7 +130,7 @@ export default function Header({ locale, solid = false }) {
             <div className="mobile-menu-top">
               <span className="brand" translate="no">
                 <Star />
-                Stay &amp; Surf
+                Dar Nejma
               </span>
               <button type="button" className="menu-btn" style={{ display: "block" }} onClick={() => setOpen(false)} ref={closeBtn}>
                 {t.close}

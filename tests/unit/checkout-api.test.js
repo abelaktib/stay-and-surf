@@ -38,8 +38,8 @@ describe("POST /api/checkout", () => {
     expect(r.status).toBe(200);
     expect((await r.json()).url).toMatch(/^https:\/\/checkout\.stripe\.com/);
     const arg = create.mock.calls[0][0];
-    expect(arg.line_items[0].price_data.unit_amount).toBe(70000);
-    expect(arg.metadata).toMatchObject({ app: "dar-nejma", checkIn: "2027-11-09", guests: "2", total: "700" });
+    expect(arg.line_items[0].price_data.unit_amount).toBe(73800);
+    expect(arg.metadata).toMatchObject({ app: "dar-nejma", checkIn: "2027-11-09", guests: "2", total: "738" });
     expect(arg.success_url).toBe("https://stayandsurf.com/fr/merci?session_id={CHECKOUT_SESSION_ID}");
     expect(arg.expires_at - Date.now() / 1000).toBeGreaterThan(30 * 60);
   });
@@ -91,5 +91,20 @@ describe("POST /api/checkout", () => {
     expect(r.status).toBe(502);
     expect(JSON.stringify(await r.json())).not.toMatch(/secret/);
     spy.mockRestore();
+  });
+});
+
+describe("POST /api/checkout, formule B&B", () => {
+  it("facture la maison à la nuit, quel que soit le nombre de voyageurs", async () => {
+    const r = await call({ ...valid, formula: "bnb", checkOut: "2027-11-12", guests: 5 });
+    expect(r.status).toBe(200);
+    const arg = create.mock.calls.at(-1)[0];
+    expect(arg.line_items[0].price_data.unit_amount).toBe(30000);
+    expect(arg.metadata).toMatchObject({ formula: "bnb", total: "300" });
+    expect(arg.line_items[0].price_data.product_data.name).toContain("B&B");
+  });
+  it("refuse une formule inconnue", async () => {
+    const r = await call({ ...valid, formula: "vip" });
+    expect((await r.json()).error).toBe("formula");
   });
 });

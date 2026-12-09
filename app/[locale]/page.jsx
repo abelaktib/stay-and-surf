@@ -7,6 +7,7 @@ import Night from "@/components/Night";
 import VideoTour from "@/components/VideoTour";
 import Offers from "@/components/Offers";
 import TrustBand from "@/components/TrustBand";
+import { Table, Amenities, Reviews } from "@/components/Showcase";
 import BookingSection from "@/components/BookingSection";
 import StickyBook from "@/components/StickyBook";
 import { HouseHead, Stay, Place, Faq, Footer } from "@/components/Sections";
@@ -28,6 +29,9 @@ export default async function Home({ params }) {
         <HouseHead locale={locale} />
         <Rooms locale={locale} />
         <VideoTour locale={locale} />
+        <Table locale={locale} />
+        <Amenities locale={locale} />
+        <Reviews locale={locale} />
         <Stay locale={locale} />
         <Place locale={locale} />
         <Night locale={locale} />

@@ -38,19 +38,23 @@ export async function POST(req) {
   if (contact.error) return fail(contact.error, 400);
   const { name, email, phone, message } = contact.data;
   const { checkIn, checkOut, guests } = body;
+  const formula = body.formula === "bnb" ? "bnb" : body.formula === undefined ? "surf" : body.formula;
   if (!stripe) return fail("payments_off", 503);
 
   try {
     const { blocked, degraded, openHolds } = await getBlockedNights();
     // Si un calendrier Airbnb/Booking ne répond pas, on ne prend pas le risque d'une double réservation
     if (degraded) return fail("sync", 503);
-    const err = validateStay({ checkIn, checkOut, guests }, blocked, toISO(new Date()));
+    const err = validateStay({ checkIn, checkOut, guests, formula }, blocked, toISO(new Date()));
     if (err) return fail(err, err === "unavailable" ? 409 : 400);
 
     if (openHolds >= MAX_OPEN_HOLDS) return fail("busy", 429, { "Retry-After": "600" });
 
-    const q = quote(checkIn, checkOut, Number(guests));
-    const label = lang === "fr" ? `Séjour surf à ${SITE.house}, Oualidia` : `Surf stay at ${SITE.house}, Oualidia`;
+    const q = quote(checkIn, checkOut, Number(guests), formula);
+    const bnb = formula === "bnb";
+    const label = bnb
+      ? lang === "fr" ? `Séjour en B&B à ${SITE.house}, Oualidia` : `B&B stay at ${SITE.house}, Oualidia`
+      : lang === "fr" ? `Séjour surf à ${SITE.house}, Oualidia` : `Surf stay at ${SITE.house}, Oualidia`;
     const desc =
       lang === "fr"
         ? `Du ${checkIn} au ${checkOut}, ${q.nights} nuits, ${q.guests} pers.${q.dueLater ? ` Acompte ; solde de ${q.dueLater} € à régler sur place.` : ""}`
@@ -72,6 +76,7 @@ export async function POST(req) {
       ],
       metadata: {
         app: APP_TAG,
+        formula,
         checkIn,
         checkOut,
         guests: String(q.guests),
