@@ -203,6 +203,7 @@ export function Footer({ locale }) {
               <li><a href={`/${locale}#maison`}>{n.house}</a></li>
               <li><a href={`/${locale}#sejour`}>{n.stay}</a></li>
               <li><a href={`/${locale}/surf-oualidia`}>{t.guide}</a></li>
+              <li><a href={`/${locale}/blog`}>{n.blog}</a></li>
               <li><a href={`/${locale}/excursion-oualidia`}>{excursionText(locale).crumb}</a></li>
               <li><a href={`/${locale}#reserver`}>{n.book}</a></li>
               <li><a href={`/${locale}/informations-legales`}>{t.legal}</a></li>

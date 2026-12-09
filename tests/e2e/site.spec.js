@@ -245,7 +245,7 @@ test.describe("Réservation", () => {
 });
 
 test.describe("Accessibilité (axe-core, WCAG 2.2 AA)", () => {
-  for (const path of ["/fr", "/en", "/fr/informations-legales", "/fr/inconnue", "/fr/surf-oualidia", "/en/surf-oualidia"]) {
+  for (const path of ["/fr", "/en", "/fr/informations-legales", "/fr/inconnue", "/fr/surf-oualidia", "/en/surf-oualidia", "/fr/blog", "/en/blog/huitres-oualidia", "/fr/blog/que-faire-a-oualidia"]) {
     test(`aucune violation sur ${path}`, async ({ page }) => {
       await prepare(page, { blocked: ["2026-11-20"] });
       await page.goto(path);
