@@ -968,6 +968,17 @@ html.intro-seen .hero-cue {
   font-size: 0.9rem;
   line-height: 1.25;
 }
+.sticky-wa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .sticky-book .btn {
   min-height: 44px;
   padding: 0 20px;

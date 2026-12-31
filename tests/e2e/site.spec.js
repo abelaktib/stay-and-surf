@@ -164,7 +164,30 @@ test.describe("Réservation", () => {
     await page.getByRole("button", { name: /Payer .* et réserver/ }).click();
     const alert = page.getByRole("alert").filter({ hasText: "pas encore activé" });
     await expect(alert).toBeVisible();
-    await expect(alert.getByRole("link")).toHaveAttribute("href", /^mailto:/);
+    await expect(alert.getByRole("link")).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
+  });
+
+  test("sans paiement en ligne : demande WhatsApp préremplie avec dates et prix", async ({ page }, info) => {
+    await prepare(page);
+    await page.route("**/api/availability", (r) => r.fulfill({ json: { blocked: [], demo: true, degraded: false, payments: false } }));
+    await page.goto("/fr#reserver");
+    if (isMobile(info)) await page.getByRole("button", { name: "Mois suivant" }).click();
+    await page.locator('button[data-d="2026-11-03"]').click();
+    await page.locator('button[data-d="2026-11-10"]').click();
+    const link = page.getByRole("complementary", { name: "Votre séjour" }).getByRole("link", { name: "Réserver sur WhatsApp" });
+    await expect(link).toBeVisible();
+    const text = new URL(await link.getAttribute("href")).searchParams.get("text");
+    expect(text).toContain("3 novembre 2026");
+    expect(text).toContain("10 novembre 2026");
+    expect(text).toContain("343");
+    await expect(page.getByRole("button", { name: /Payer/ })).toHaveCount(0);
+  });
+
+  test("fin de mois : le calendrier s'ouvre sur le mois suivant", async ({ page }) => {
+    await prepare(page, { blocked: [] });
+    await page.clock.setFixedTime(new Date("2026-12-31T16:00:00"));
+    await page.goto("/fr#reserver");
+    await expect(page.locator('button[data-d="2027-01-08"]')).toBeVisible();
   });
 
   test("redirige vers Stripe quand le paiement est créé", async ({ page }, info) => {

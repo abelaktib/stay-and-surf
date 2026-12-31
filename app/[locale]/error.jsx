@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import Star from "@/components/Star";
 import { getDict } from "@/lib/i18n";
-import { SITE } from "@/lib/config";
+import { SITE, waLink, contactLabel } from "@/lib/config";
 
 // Erreur de rendu : message clair et bouton pour réessayer, sans détail technique
 export default function ErrorPage({ error, reset }) {
@@ -20,7 +20,7 @@ export default function ErrorPage({ error, reset }) {
       <p className="lead">{t.text}</p>
       <div className="status-actions">
         <button type="button" className="btn" onClick={() => reset()}>{t.retry}</button>
-        <a className="btn btn-ghost" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <a className="btn btn-ghost" href={SITE.email ? `mailto:${SITE.email}` : waLink()}>{contactLabel}</a>
       </div>
     </main>
   );
