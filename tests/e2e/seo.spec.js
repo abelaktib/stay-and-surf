@@ -6,6 +6,12 @@ const ld = async (page) =>
 const types = (blocks) => blocks.flatMap((b) => (b["@graph"] ? b["@graph"] : [b])).map((n) => n["@type"]);
 
 test.describe("SEO", () => {
+  test("aucune page ne renvoie vers un domaine qui n'appartient pas à la maison", async ({ request }) => {
+    for (const p of ["/fr", "/en", "/fr/informations-legales", "/fr/surf-oualidia", "/sitemap.xml", "/robots.txt"]) {
+      expect(await (await request.get(p)).text(), p).not.toContain("stayandsurf.com");
+    }
+  });
+
   test("le guide surf existe en FR et EN, avec un H1 local et des titres en questions", async ({ page }) => {
     await prepare(page);
     for (const [path, h1] of [["/fr/surf-oualidia", "Surfer à Oualidia"], ["/en/surf-oualidia", "Surfing in Oualidia"]]) {

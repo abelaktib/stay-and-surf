@@ -212,7 +212,7 @@ export function Footer({ locale }) {
           <div>
             <h2 className="footer-title">{t.contact}</h2>
             <ul>
-              <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+              {SITE.email && <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}
               {SITE.whatsapp && (
                 <li><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               )}

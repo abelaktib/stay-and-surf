@@ -27,7 +27,7 @@ Pour convertir de nouvelles photos brutes : `npm run photos -- /chemin/vers/doss
 
 Dans Vercel, Project > Settings > Environment Variables, ajouter :
 
-- `NEXT_PUBLIC_SITE_URL` : `https://stayandsurf.com`
+- `NEXT_PUBLIC_SITE_URL` : `https://stay-and-surf.vercel.app`
 - `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_INSTAGRAM`
 - `STRIPE_SECRET_KEY` : clé `sk_test_...` pour tester, puis `sk_live_...`
 - `AIRBNB_ICAL_URL` et `BOOKING_ICAL_URL`
@@ -38,8 +38,8 @@ Redéployer après chaque changement de variable.
 
 ## Synchronisation des calendriers (dans les deux sens)
 
-1. **Airbnb et Booking vers le site** : copier l'URL d'export iCal de chaque plateforme dans `AIRBNB_ICAL_URL` et `BOOKING_ICAL_URL`. Le site relit ces flux toutes les 10 minutes. Tant qu'aucune URL n'est renseignée, le calendrier affiche des dates de démonstration.
-2. **Le site vers Airbnb et Booking** : importer `https://stayandsurf.com/api/calendar.ics` dans Airbnb (Calendrier > Disponibilités > Connecter un calendrier) et dans Booking (Calendrier > Synchroniser les calendriers > Importer). Chaque réservation payée sur le site y apparaît et bloque les dates.
+1. **Airbnb et Booking vers le site** : copier l'URL d'export iCal de chaque plateforme dans `AIRBNB_ICAL_URL` et `BOOKING_ICAL_URL`. Le site relit ces flux toutes les 10 minutes. Tant qu'aucune URL n'est renseignée (ou sans clé Stripe), le site ne prend pas de paiement : il envoie une demande WhatsApp préremplie.
+2. **Le site vers Airbnb et Booking** : importer `https://stay-and-surf.vercel.app/api/calendar.ics` dans Airbnb (Calendrier > Disponibilités > Connecter un calendrier) et dans Booking (Calendrier > Synchroniser les calendriers > Importer). Chaque réservation payée sur le site y apparaît et bloque les dates.
 
 Une demande de paiement en cours bloque les dates 31 minutes pour éviter qu'un deuxième client paie les mêmes nuits.
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getDict } from "@/lib/i18n";
-import { STAY, SITE, BNB, SURF } from "@/lib/config";
+import { STAY, SITE, BNB, SURF, waLink, contactLabel } from "@/lib/config";
 import { addDays, nightsBetween, quote, minNightsFor } from "@/lib/pricing";
 import { LIMITS } from "@/lib/booking";
 import { offersText } from "@/lib/offersText";
@@ -32,6 +32,8 @@ export default function BookingWidget({ locale }) {
   const [today, setToday] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [notice, setNotice] = useState(""); // demo | degraded
+  // Paiement en ligne possible : clé Stripe présente et vrais calendriers branchés. Sinon, demande sur WhatsApp.
+  const [online, setOnline] = useState(true);
   const [blocked, setBlocked] = useState(null);
   const [offset, setOffset] = useState(0);
   const [checkIn, setCheckIn] = useState(null);
@@ -57,6 +59,7 @@ export default function BookingWidget({ locale }) {
       if (!Array.isArray(j.blocked)) throw new Error("format");
       setBlocked(new Set(j.blocked));
       setNotice(j.degraded ? "degraded" : j.demo ? "demo" : "");
+      setOnline(j.payments !== false && !j.demo);
       setStatus("ready");
     } catch {
       setBlocked(null);
@@ -65,7 +68,10 @@ export default function BookingWidget({ locale }) {
   }, []);
 
   useEffect(() => {
-    setToday(localToday());
+    const now = localToday();
+    setToday(now);
+    // En toute fin de mois, le calendrier s'ouvre sur le mois suivant (le mobile n'affiche qu'un mois)
+    if (addDays(now, 2).slice(0, 7) !== now.slice(0, 7)) setOffset(1);
     load();
     const qs = new URLSearchParams(location.search);
     if (qs.get("annule")) setCanceled(true);
@@ -197,6 +203,23 @@ export default function BookingWidget({ locale }) {
     `${form.name}\n${guests} pers.\n${checkIn || ""} > ${checkOut || ""}\n\n${form.message}`
   )}`;
 
+  const longDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+  const waStay = q
+    ? waLink(
+        t.wa.stay({
+          formula: t.formulas[formula].name,
+          checkIn: fmt(checkIn, longDate),
+          checkOut: fmt(checkOut, longDate),
+          nights: q.nights,
+          guests,
+          total: money(q.total),
+        })
+      )
+    : waLink(t.wa.ask);
+  const requestMode = !online && Boolean(SITE.whatsapp);
+  const contactHref = SITE.email ? mailto : waStay;
+  const ext = { target: "_blank", rel: "noopener noreferrer" };
+
   return (
     <>
         {canceled && <div className="notice" role="status">{t.canceled}</div>}
@@ -233,9 +256,10 @@ export default function BookingWidget({ locale }) {
               <div className="notice error cal-error" role="alert">
                 <span>{t.loadError}</span>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={load}>{t.retry}</button>
+                {SITE.whatsapp && <a href={waLink(t.wa.ask)} {...ext}>{t.wa.send}</a>}
               </div>
             )}
-            {notice && status === "ready" && <p className="notice soft">{t[notice]}</p>}
+            {notice && status === "ready" && <p className="notice soft">{t[notice]}{notice === "demo" && SITE.whatsapp && <> <a href={waLink(t.wa.ask)} {...ext}>{t.askDates}</a></>}</p>}
             <div
               className={`cal-months ${status === "loading" ? "is-loading" : ""}`}
               ref={gridRef}
@@ -381,6 +405,12 @@ export default function BookingWidget({ locale }) {
                     )}
                   </dl>
 
+                  {requestMode ? (
+                    <div className="form">
+                      <a className="btn" href={waStay} {...ext}>{t.wa.send}</a>
+                      <p className="fine">{t.wa.note}</p>
+                    </div>
+                  ) : (
                   <form className="form" onSubmit={submit}>
                     <h4>{t.details}</h4>
                     <div className="field">
@@ -407,7 +437,7 @@ export default function BookingWidget({ locale }) {
                     {error && (
                       <div className="notice error" role="alert" tabIndex={-1} ref={errorRef}>
                         {t.errors[error] || t.errors.generic}{" "}
-                        {["payments_off", "busy", "sync"].includes(error) && <a href={mailto}>{SITE.email}</a>}
+                        {["payments_off", "busy", "sync"].includes(error) && <a href={contactHref} {...(SITE.email ? {} : ext)}>{contactLabel}</a>}
                       </div>
                     )}
                     <button className="btn" type="submit" disabled={sending} aria-busy={sending}>
@@ -422,7 +452,9 @@ export default function BookingWidget({ locale }) {
                       ))}
                     </ul>
                     <p className="fine">{t.secure}</p>
+                    {SITE.whatsapp && <a className="btn btn-ghost" href={waStay} {...ext}>{t.wa.alt}</a>}
                   </form>
+                  )}
                 </motion.div>
               ) : (
                 <motion.p key="e" className="empty-sum" initial={{ opacity: 0 }} animate={{ opacity: 0.75 }} exit={{ opacity: 0 }}>
@@ -431,7 +463,7 @@ export default function BookingWidget({ locale }) {
               )}
             </AnimatePresence>
             <p className="fine" style={{ marginTop: 20 }}>
-              {t.contactAlt} <a href={`mailto:${SITE.email}`}>{t.write}</a>
+              {t.contactAlt} <a href={SITE.email ? `mailto:${SITE.email}` : waStay} {...(SITE.email ? {} : ext)}>{t.write}</a>
             </p>
           </aside>
         </div>

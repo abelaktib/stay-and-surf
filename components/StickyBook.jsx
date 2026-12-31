@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getDict } from "@/lib/i18n";
+import { waLink, SITE } from "@/lib/config";
 
 // Rappel de réservation sur mobile : visible après le héros, masqué sur le calendrier
 export default function StickyBook({ locale }) {
@@ -35,6 +36,11 @@ export default function StickyBook({ locale }) {
           exit={{ y: 90, opacity: 0, transition: { duration: 0.2 } }}
         >
           <span>{d.book.sticky}</span>
+          {SITE.whatsapp && (
+            <a href={waLink(d.book.wa.ask)} className="sticky-wa" target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
+          )}
           <a href={`/${locale}#reserver`} className="btn">
             {d.nav.book}
           </a>
